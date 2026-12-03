@@ -52,7 +52,7 @@ def cover(im, w, h):
     return im.crop((x, y, x + w, y + h))
 
 PAD = 1.18  # canvas bigger than frame for motion
-def build_canvas(path, mode, archival, focus):
+def build_canvas(path, mode, archival, focus, compact=False):
     im = Image.open(path)
     im = grade(im, archival)
     cw, ch = int(W * PAD), int(H * PAD)
@@ -65,7 +65,7 @@ def build_canvas(path, mode, archival, focus):
     else:  # card: blurred fill + framed photo
         bg = cover(im, cw // 4, ch // 4).filter(ImageFilter.GaussianBlur(10)).resize((cw, ch), Image.BILINEAR)
         bg = ImageEnhance.Brightness(bg).enhance(0.45)
-        maxw, maxh = int(cw * 0.72), int(ch * 0.42)
+        maxw, maxh = int(cw * 0.72), int(ch * (0.32 if compact else 0.42))  # compact: leave room for title/stat
         s = min(maxw / im.width, maxh / im.height)
         ph = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
         border = 14
@@ -75,7 +75,7 @@ def build_canvas(path, mode, archival, focus):
         ImageDraw.Draw(sh).rectangle((40, 40, 40 + frame.width, 40 + frame.height), fill=(0, 0, 0, 170))
         sh = sh.filter(ImageFilter.GaussianBlur(22))
         can = bg.convert("RGBA")
-        cx, cy = (cw - frame.width) // 2, int(ch * 0.43 - frame.height / 2)
+        cx, cy = (cw - frame.width) // 2, int(ch * (0.47 if compact else 0.43) - frame.height / 2)
         can.alpha_composite(sh, (cx - 40 + 10, cy - 40 + 16))
         can.paste(frame, (cx, cy))
         can = can.convert("RGB")
@@ -241,7 +241,7 @@ class Video:
 
     def render_beat(self, i):
         b = self.beats[i]
-        can = build_canvas(os.path.join(self.dir, b["img"]), b.get("mode", "full"), b.get("archival", False), b.get("focus", [0.5, 0.5]))
+        can = build_canvas(os.path.join(self.dir, b["img"]), b.get("mode", "full"), b.get("archival", False), b.get("focus", [0.5, 0.5]), bool(b.get("stat")) or (i == 0 and bool(self.spec.get("title"))))
         groups = caption_groups([(w, s + 0.0, e) for (w, s, e) in self.words[i]])
         n = int(round(self.durs[i] * FPS)); tmp = os.path.join(self.build, f"b{i:02d}.tmp.mp4")
         p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
@@ -286,7 +286,7 @@ def build(spec_path, stills=False):
     if stills:
         for i in range(len(v.beats)):
             b = v.beats[i]
-            can = build_canvas(os.path.join(v.dir, b["img"]), b.get("mode", "full"), b.get("archival", False), b.get("focus", [0.5, 0.5]))
+            can = build_canvas(os.path.join(v.dir, b["img"]), b.get("mode", "full"), b.get("archival", False), b.get("focus", [0.5, 0.5]), bool(b.get("stat")) or (i == 0 and bool(v.spec.get("title"))))
             g = caption_groups(v.words[i]); t = v.durs[i] * 0.5 if i else 0.0
             v.frame(i, t, can, g).save(os.path.join(v.build, f"still{i:02d}.jpg"), quality=82)
         return
