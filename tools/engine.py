@@ -292,6 +292,18 @@ def build(spec_path, stills=False):
         return
     from multiprocessing import Pool
     with Pool(os.cpu_count() or 2) as pool: pool.map(_rb, [(spec_path, i) for i in range(len(v.beats))])
+    assemble(v)
+
+def rebeat(spec_path, idx):
+    """Re-render only some beats (after editing their img/mode/focus/move/stat), reusing the existing voice."""
+    import soundfile as sf
+    v = Video(spec_path); tj = json.load(open(os.path.join(v.build, "timing.json")))
+    v.durs, v.words = tj["durs"], tj["words"]
+    _, v.sr = sf.read(os.path.join(v.build, "narration.wav"))
+    for i in idx: _rb((spec_path, i))
+    assemble(v)
+
+def assemble(v):
     lst = os.path.join(v.build, "list.txt")
     open(lst, "w").write("".join(f"file 'b{i:02d}.mp4'\n" for i in range(len(v.beats))))
     wav = os.path.join(v.build, "audio.wav"); v.audio(wav)
@@ -303,4 +315,7 @@ def build(spec_path, stills=False):
     print("wrote", final)
 
 if __name__ == "__main__":
-    build(sys.argv[1], stills="--stills" in sys.argv)
+    if "--rebeat" in sys.argv:  # python3 engine.py spec.json --rebeat 3,7
+        rebeat(sys.argv[1], [int(x) for x in sys.argv[sys.argv.index("--rebeat") + 1].split(",")])
+    else:
+        build(sys.argv[1], stills="--stills" in sys.argv)
