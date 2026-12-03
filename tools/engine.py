@@ -245,7 +245,7 @@ class Video:
         groups = caption_groups([(w, s + 0.0, e) for (w, s, e) in self.words[i]])
         n = int(round(self.durs[i] * FPS)); tmp = os.path.join(self.build, f"b{i:02d}.tmp.mp4")
         p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
-                              "-r", str(FPS), "-i", "-", "-vf", "noise=alls=6:allf=t", "-c:v", "libx264", "-crf", "19",
+                              "-r", str(FPS), "-i", "-", "-vf", "noise=alls=2:allf=t", "-c:v", "libx264", "-crf", "19",
                               "-preset", "veryfast", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
         for k in range(n): p.stdin.write(self.frame(i, k / FPS, can, groups).tobytes())
         p.stdin.close()
@@ -298,7 +298,7 @@ def build(spec_path, stills=False):
     final = os.path.join(v.dir, v.spec["slug"] + ".mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", os.path.join(v.build, "joined.mp4")], check=True)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(v.build, "joined.mp4"), "-i", wav, "-map", "0:v", "-map", "1:a",
-                    "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
+                    "-c:v", "libx264", "-crf", "23", "-preset", "veryfast", "-maxrate", "5M", "-bufsize", "10M", "-pix_fmt", "yuv420p", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
                     "-shortest", "-movflags", "+faststart", final], check=True)
     print("wrote", final)
 
