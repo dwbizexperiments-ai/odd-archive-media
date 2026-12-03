@@ -1,0 +1,306 @@
+"""Odd Archive engine v2: real images, slow pan/zoom, word-by-word captions, hook on frame 1,
+Chatterbox Turbo narration cloned from voices/narrator.wav, Whisper word timing.
+Usage: python3 engine.py path/to/spec.json [--stills]
+spec: {slug, accent:[r,g,b], title:{top, big}  (shown from frame 1 of beat 0),
+       beats:[{say, show?, img, mode:"full"|"card", focus:[x,y], move:"in"|"out"|"left"|"right",
+               archival:bool, stat:{big, sub?}}]}
+- say: what the narrator reads (spell numbers out). show: caption text if it differs (digits).
+- img paths are relative to the spec folder. "full" = fills the screen (needs >=1000px images);
+  "card" = framed photo on a blurred background (use for small/old photos and maps).
+"""
+import sys, os, json, math, re, subprocess
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps, ImageEnhance
+
+W, H, FPS = 1080, 1920, 30
+HERE = os.path.dirname(os.path.abspath(__file__))
+TTS = os.path.join(os.path.dirname(HERE), "tts")
+VOICE, SPEED = "am_michael", 1.12
+MIN_LEN = 61.5
+ANTON = "/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf"
+INTER = "/usr/share/fonts/opentype/inter/Inter-Bold.otf"
+_fc = {}
+def F(p, s):
+    if (p, s) not in _fc: _fc[(p, s)] = ImageFont.truetype(p, s)
+    return _fc[(p, s)]
+def clamp(x, a=0., b=1.): return max(a, min(b, x))
+def ease(x): x = clamp(x); return 1 - (1 - x) ** 3
+def smooth(x): x = clamp(x); return x * x * (3 - 2 * x)
+
+# ---------- image prep ----------
+def vignette(size, strength=0.55):
+    w, h = size
+    y, x = np.ogrid[:h, :w]
+    d = np.sqrt(((x - w / 2) / (w / 2)) ** 2 + ((y - h / 2) / (h / 2)) ** 2)
+    return np.clip(1 - strength * np.clip(d - 0.45, 0, None) ** 1.4, 0, 1)[..., None]
+
+def grade(im, archival):
+    im = im.convert("RGB")
+    if archival:
+        g = ImageOps.autocontrast(im.convert("L"), cutoff=1)
+        im = ImageOps.colorize(g, (22, 16, 10), (246, 232, 205), mid=(140, 115, 85))
+        im = ImageEnhance.Contrast(im).enhance(1.1)
+    else:
+        im = ImageEnhance.Color(im).enhance(1.12)
+        im = ImageEnhance.Contrast(im).enhance(1.06)
+    return im
+
+def cover(im, w, h):
+    s = max(w / im.width, h / im.height)
+    im = im.resize((math.ceil(im.width * s), math.ceil(im.height * s)), Image.LANCZOS)
+    x, y = (im.width - w) // 2, (im.height - h) // 2
+    return im.crop((x, y, x + w, y + h))
+
+PAD = 1.18  # canvas bigger than frame for motion
+def build_canvas(path, mode, archival, focus):
+    im = Image.open(path)
+    im = grade(im, archival)
+    cw, ch = int(W * PAD), int(H * PAD)
+    if mode == "full":
+        s = max(cw / im.width, ch / im.height)
+        big = im.resize((math.ceil(im.width * s), math.ceil(im.height * s)), Image.LANCZOS)
+        fx, fy = focus
+        x = int(clamp(fx * big.width - cw / 2, 0, big.width - cw)); y = int(clamp(fy * big.height - ch / 2, 0, big.height - ch))
+        can = big.crop((x, y, x + cw, y + ch))
+    else:  # card: blurred fill + framed photo
+        bg = cover(im, cw // 4, ch // 4).filter(ImageFilter.GaussianBlur(10)).resize((cw, ch), Image.BILINEAR)
+        bg = ImageEnhance.Brightness(bg).enhance(0.45)
+        maxw, maxh = int(cw * 0.72), int(ch * 0.42)
+        s = min(maxw / im.width, maxh / im.height)
+        ph = im.resize((int(im.width * s), int(im.height * s)), Image.LANCZOS)
+        border = 14
+        frame = Image.new("RGB", (ph.width + 2 * border, ph.height + 2 * border), (238, 228, 208))
+        frame.paste(ph, (border, border))
+        sh = Image.new("RGBA", (frame.width + 80, frame.height + 80), (0, 0, 0, 0))
+        ImageDraw.Draw(sh).rectangle((40, 40, 40 + frame.width, 40 + frame.height), fill=(0, 0, 0, 170))
+        sh = sh.filter(ImageFilter.GaussianBlur(22))
+        can = bg.convert("RGBA")
+        cx, cy = (cw - frame.width) // 2, int(ch * 0.43 - frame.height / 2)
+        can.alpha_composite(sh, (cx - 40 + 10, cy - 40 + 16))
+        can.paste(frame, (cx, cy))
+        can = can.convert("RGB")
+    arr = np.asarray(can).astype(np.float32) * vignette(can.size)
+    # top/bottom darkening for text legibility
+    yy = np.linspace(0, 1, can.height)[:, None, None]
+    shade = 1 - 0.45 * np.clip((0.22 - yy) / 0.22, 0, 1) - 0.35 * np.clip((yy - 0.62) / 0.38, 0, 1)
+    return Image.fromarray(np.clip(arr * shade, 0, 255).astype(np.uint8))
+
+def camera(can, t, D, move):
+    p = smooth(t / D)
+    cw, ch = can.size
+    z0, z1 = {"in": (1.0, 1.13), "out": (1.13, 1.0)}.get(move, (1.08, 1.08))
+    z = z0 + (z1 - z0) * p
+    vw, vh = (cw / PAD) / z, (ch / PAD) / z
+    cx, cy = cw / 2, ch / 2
+    span_x = (cw - vw) / 2
+    if move == "left": cx += span_x * (0.8 - 1.6 * p)
+    if move == "right": cx -= span_x * (0.8 - 1.6 * p)
+    box = (cx - vw / 2, cy - vh / 2, cx + vw / 2, cy + vh / 2)
+    return can.resize((W, H), Image.BILINEAR, box=box)
+
+# ---------- text ----------
+def outlined(d, xy, text, font, fill, stroke=9, anchor="mm"):
+    d.text((xy[0] + 4, xy[1] + 6), text, font=font, fill=(0, 0, 0, 120), anchor=anchor, stroke_width=stroke, stroke_fill=(0, 0, 0, 120))
+    d.text(xy, text, font=font, fill=fill, anchor=anchor, stroke_width=stroke, stroke_fill=(0, 0, 0, 255))
+
+def fit(text, path, size, maxw):
+    d = ImageDraw.Draw(Image.new("L", (1, 1)))
+    while size > 40 and d.textlength(text, font=F(path, size)) > maxw: size -= 4
+    return F(path, size)
+
+def caption_groups(words):
+    """words: [(text, start, end)] -> groups of <=3 words, break after punctuation."""
+    groups, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) == 3 or re.search(r"[.,!?;:—]$", w[0]) or (len(cur) == 2 and len(cur[0][0] + w[0]) > 14):
+            groups.append(cur); cur = []
+    if cur: groups.append(cur)
+    return groups
+
+NARRATOR = os.path.join(HERE, "voices", "narrator.wav")
+def synth(text, engine, voice):
+    """Return (mono float32 audio, sr). chatterbox: Turbo cloned from voices/narrator.wav, sentence chunks."""
+    if engine == "kokoro":
+        from kokoro_onnx import Kokoro
+        k = Kokoro(os.path.join(TTS, "kokoro.onnx"), os.path.join(TTS, "voices.bin"))
+        return k.create(text, voice=voice, speed=SPEED, lang="en-gb" if voice[0] == "b" else "en-us")
+    import torch
+    torch.set_num_threads(os.cpu_count() or 2)
+    from chatterbox.tts_turbo import ChatterboxTurboTTS
+    m = ChatterboxTurboTTS.from_pretrained(device="cpu")
+    sents = re.split(r"(?<=[.!?])\s+", text.strip())
+    chunks, cur = [], ""
+    for snt in sents:
+        if cur and len(cur) + len(snt) > 220: chunks.append(cur); cur = snt
+        else: cur = (cur + " " + snt).strip()
+    if cur: chunks.append(cur)
+    out = []
+    for i, c in enumerate(chunks):
+        w = m.generate(c, audio_prompt_path=NARRATOR) if i == 0 else m.generate(c)
+        w = w.squeeze().numpy().astype(np.float32)
+        nz = np.where(np.abs(w) > 0.01)[0]
+        if len(nz): w = w[max(0, nz[0] - 600): nz[-1] + 2400]
+        out += [w, np.zeros(int(0.22 * m.sr), np.float32)]
+    return np.concatenate(out), m.sr
+
+class Video:
+    def __init__(self, spec_path):
+        self.spec = json.load(open(spec_path)); self.dir = os.path.dirname(os.path.abspath(spec_path))
+        self.beats = self.spec["beats"]; self.acc = tuple(self.spec.get("accent", [255, 196, 46]))
+        self.build = os.path.join(self.dir, "build"); os.makedirs(self.build, exist_ok=True)
+
+    def voice(self):
+        import soundfile as sf, difflib
+        from faster_whisper import WhisperModel
+        from scipy.signal import resample_poly
+        text = " ".join(b["say"].strip() for b in self.beats)
+        a, sr = synth(text, self.spec.get("engine", "chatterbox"), self.spec.get("voice", VOICE))
+        nz = np.where(np.abs(a) > 0.01)[0]; a = a[max(0, nz[0] - 2400): nz[-1] + 4800]
+        self.sr, self.narr = sr, a; sf.write(os.path.join(self.build, "narration.wav"), a, sr)
+        m = WhisperModel("base.en", device="cpu", compute_type="int8")
+        segs, _ = m.transcribe(resample_poly(a, 16000, sr).astype(np.float32), word_timestamps=True, language="en")
+        ww = [w for sg in segs for w in sg.words]
+        norm = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+        S = []  # (word, beat)
+        for i, b in enumerate(self.beats):
+            S += [(w, i) for w in b["say"].split()]
+        sm = difflib.SequenceMatcher(None, [norm(w) for w, _ in S], [norm(w.word) for w in ww], autojunk=False)
+        st = [None] * len(S); en = [None] * len(S)
+        for blk in sm.get_matching_blocks():
+            for j in range(blk.size):
+                st[blk.a + j] = ww[blk.b + j].start; en[blk.a + j] = ww[blk.b + j].end
+        L = len(a) / sr
+        known = [j for j in range(len(S)) if st[j] is not None]
+        for j in range(len(S)):  # interpolate gaps
+            if st[j] is None:
+                p = max([q for q in known if q < j], default=None); n_ = min([q for q in known if q > j], default=None)
+                t0 = en[p] if p is not None else 0.0; t1 = st[n_] if n_ is not None else L
+                lo = p if p is not None else -1; hi = n_ if n_ is not None else len(S)
+                frac0 = (j - lo - 1) / (hi - lo - 1); frac1 = (j - lo) / (hi - lo - 1)
+                st[j] = t0 + (t1 - t0) * frac0; en[j] = t0 + (t1 - t0) * frac1
+        starts = []
+        for i in range(len(self.beats)):
+            j = next(q for q in range(len(S)) if S[q][1] == i)
+            starts.append(0.0 if i == 0 else max(0.0, st[j] - 0.06))
+        ends = starts[1:] + [L]
+        if L < MIN_LEN: ends[-1] = MIN_LEN
+        self.starts = starts; self.durs = [e - s_ for s_, e in zip(starts, ends)]
+        self.words = []
+        for i, b in enumerate(self.beats):
+            idx = [q for q in range(len(S)) if S[q][1] == i]
+            show = b.get("show", b["say"]).split()
+            if len(show) == len(idx):
+                tm = [(st[q] - starts[i], en[q] - starts[i]) for q in idx]
+            else:
+                s0, s1 = st[idx[0]] - starts[i], en[idx[-1]] - starts[i]
+                Ls = [len(x) + 2 for x in show]; tot = sum(Ls); acc = 0; tm = []
+                for l in Ls: tm.append((s0 + (s1 - s0) * acc / tot, s0 + (s1 - s0) * (acc + l) / tot)); acc += l
+            self.words.append([(show[j], tm[j][0], tm[j][1]) for j in range(len(show))])
+        json.dump({"durs": self.durs, "words": self.words}, open(os.path.join(self.build, "timing.json"), "w"))
+
+    def frame(self, i, t, can, groups):
+        b = self.beats[i]; D = self.durs[i]
+        img = camera(can, t, D, b.get("move", "in")).convert("RGBA")
+        d = ImageDraw.Draw(img)
+        # title (beat 0) – fully visible from frame 1
+        if i == 0 and self.spec.get("title"):
+            ti = self.spec["title"]
+            outlined(d, (W / 2, 300), ti["top"].upper(), F(INTER, 44), (255, 255, 255, 255), stroke=6)
+            outlined(d, (W / 2, 420), ti["big"].upper(), fit(ti["big"].upper(), ANTON, 150, 980), self.acc + (255,), stroke=10)
+        # stat overlay
+        st = b.get("stat")
+        if st:
+            a = ease((t - 0.05) / 0.25); s = 1.25 - 0.25 * a
+            f = fit(st["big"], ANTON, int(190 * s), 1000)
+            lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+            outlined(ld, (W / 2, 380), st["big"], f, self.acc + (255,), stroke=11)
+            if st.get("sub"): outlined(ld, (W / 2, 535), st["sub"].upper(), F(INTER, 64), (255, 255, 255, 255), stroke=7)
+            if a < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
+            img.alpha_composite(lay)
+        # word-by-word captions
+        cur = None
+        for g in groups:
+            if g[0][1] - 0.05 <= t: cur = g
+        if cur and t <= cur[-1][2] + 0.6 or (cur and cur is groups[-1]):
+            words = [w[0].upper() for w in cur]
+            f = F(ANTON, 118)
+            line = " ".join(words)
+            if d.textlength(line, font=f) > 960: f = fit(line, ANTON, 118, 960)
+            pop = ease((t - cur[0][1]) / 0.12); sc = 0.88 + 0.12 * pop
+            f = F(f.path, max(40, int(f.size * sc)))
+            sp = d.textlength(" ", font=f); total = d.textlength(line, font=f)
+            x = W / 2 - total / 2; y = 1400
+            act = max([j for j, w in enumerate(cur) if w[1] - 0.03 <= t] or [0])
+            for j, (wt, ws, we) in enumerate(cur):
+                col = self.acc + (255,) if j == act else (255, 255, 255, 255)
+                wtu = wt.upper()
+                outlined(d, (x, y), wtu, f, col, stroke=10, anchor="lm")
+                x += d.textlength(wtu, font=f) + sp
+        return img.convert("RGB")
+
+    def render_beat(self, i):
+        b = self.beats[i]
+        can = build_canvas(os.path.join(self.dir, b["img"]), b.get("mode", "full"), b.get("archival", False), b.get("focus", [0.5, 0.5]))
+        groups = caption_groups([(w, s + 0.0, e) for (w, s, e) in self.words[i]])
+        n = int(round(self.durs[i] * FPS)); tmp = os.path.join(self.build, f"b{i:02d}.tmp.mp4")
+        p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+                              "-r", str(FPS), "-i", "-", "-vf", "noise=alls=6:allf=t", "-c:v", "libx264", "-crf", "19",
+                              "-preset", "veryfast", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
+        for k in range(n): p.stdin.write(self.frame(i, k / FPS, can, groups).tobytes())
+        p.stdin.close()
+        if p.wait() == 0: os.replace(tmp, tmp.replace(".tmp", ""))
+
+    def audio(self, path):
+        import soundfile as sf
+        sr = self.sr; D = sum(self.durs); n = int(D * sr) + sr; t = np.arange(n) / sr
+        rng = np.random.default_rng(7)
+        # music: minor-key pulse + low drone
+        bpm = 100; beat = 60 / bpm
+        mus = 0.10 * np.sin(2 * np.pi * 55 * t) * (0.7 + 0.3 * np.sin(2 * np.pi * t / 8))
+        notes = [220.0, 261.6, 329.6, 293.7, 220.0, 196.0, 261.6, 246.9]
+        for k in range(int(D / (beat / 2)) + 2):
+            s = int(k * beat / 2 * sr); f = notes[(k // 2) % len(notes)] * (2 if k % 4 == 3 else 1)
+            L = int(0.35 * sr); e = min(L, n - s)
+            if e <= 0: break
+            tt = np.arange(e) / sr
+            mus[s:s + e] += 0.06 * np.sin(2 * np.pi * f * tt) * np.exp(-tt * 9)
+            if k % 2 == 0:  # soft kick
+                mus[s:s + e] += 0.12 * np.sin(2 * np.pi * (50 + 60 * np.exp(-tt * 30)) * tt) * np.exp(-tt * 14)
+        mix = mus * 0.9
+        import soundfile as sf
+        nar, _ = sf.read(os.path.join(self.build, "narration.wav"))
+        m_ = min(len(nar), n); mix[:m_] += 0.9 * nar[:m_] / np.max(np.abs(nar))
+        mix = mix[:int(D * sr)]
+        fo = int(0.8 * sr); mix[-fo:] *= np.linspace(1, 0, fo)
+        mix /= max(1, np.max(np.abs(mix)) / 0.95)
+        sf.write(path, mix, sr)
+
+def _rb(args):
+    v = Video(args[0]); tj = json.load(open(os.path.join(v.build, "timing.json")))
+    v.durs, v.words = tj["durs"], tj["words"]; v.render_beat(args[1]); return args[1]
+
+def build(spec_path, stills=False):
+    v = Video(spec_path); v.voice()
+    print("durs", [round(x, 2) for x in v.durs], "total", round(sum(v.durs), 2))
+    if stills:
+        for i in range(len(v.beats)):
+            b = v.beats[i]
+            can = build_canvas(os.path.join(v.dir, b["img"]), b.get("mode", "full"), b.get("archival", False), b.get("focus", [0.5, 0.5]))
+            g = caption_groups(v.words[i]); t = v.durs[i] * 0.5 if i else 0.0
+            v.frame(i, t, can, g).save(os.path.join(v.build, f"still{i:02d}.jpg"), quality=82)
+        return
+    from multiprocessing import Pool
+    with Pool(os.cpu_count() or 2) as pool: pool.map(_rb, [(spec_path, i) for i in range(len(v.beats))])
+    lst = os.path.join(v.build, "list.txt")
+    open(lst, "w").write("".join(f"file 'b{i:02d}.mp4'\n" for i in range(len(v.beats))))
+    wav = os.path.join(v.build, "audio.wav"); v.audio(wav)
+    final = os.path.join(v.dir, v.spec["slug"] + ".mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", os.path.join(v.build, "joined.mp4")], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(v.build, "joined.mp4"), "-i", wav, "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k", "-ar", "44100",
+                    "-shortest", "-movflags", "+faststart", final], check=True)
+    print("wrote", final)
+
+if __name__ == "__main__":
+    build(sys.argv[1], stills="--stills" in sys.argv)
