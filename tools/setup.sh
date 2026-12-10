@@ -3,9 +3,9 @@
 set -e
 mkdir -p ~/channel/voices
 D=$(cd "$(dirname "$0")" && pwd)
-cp "$D/engine.py" "$D/commons_search.py" "$D/commons_download.py" ~/channel/
+cp "$D/engine.py" "$D/commons_search.py" "$D/commons_download.py" "$D/fastdl.py" "$D/fastclip.py" "$D/frames.py" "$D/check.py" "$D/sheet.py" "$D/STYLE_V3.md" ~/channel/
 cp "$D/voices/narrator.wav" ~/channel/voices/
-pip install --break-system-packages -q faster-whisper soundfile scipy 2>&1 | tail -1
+pip install --break-system-packages -q faster-whisper soundfile scipy opencv-python-headless transformers 2>&1 | tail -1
 pip install --break-system-packages -q --extra-index-url https://download.pytorch.org/whl/cpu chatterbox-tts 2>&1 | tail -1
 # chatterbox float64 fixes (librosa returns float64 with newer numpy)
 P=$(python3 -c "import chatterbox,os;print(os.path.dirname(chatterbox.__file__))")

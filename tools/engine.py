@@ -1,4 +1,4 @@
-"""Odd Archive engine v2: real images, slow pan/zoom, word-by-word captions, hook on frame 1,
+"""Odd Archive engine v3 (adds moving clips, sub-shots, depth parallax, labels/arrows; title card optional): real images, slow pan/zoom, word-by-word captions, hook on frame 1,
 Chatterbox Turbo narration cloned from voices/narrator.wav, Whisper word timing.
 Usage: python3 engine.py path/to/spec.json [--stills]
 spec: {slug, accent:[r,g,b], title:{top, big}  (shown from frame 1 of beat 0),
@@ -7,6 +7,15 @@ spec: {slug, accent:[r,g,b], title:{top, big}  (shown from frame 1 of beat 0),
 - say: what the narrator reads (spell numbers out). show: caption text if it differs (digits).
 - img paths are relative to the spec folder. "full" = fills the screen (needs >=1000px images);
   "card" = framed photo on a blurred background (use for small/old photos and maps).
+v3 additions (all optional, per beat or per shot):
+- clip: "clips/x.webm" (+ clip_start sec, speed e.g. 0.8): real moving footage instead of img.
+  mode "full" crops it to fill 9:16 (focus x picks the crop); mode "card" shows it full-width on a blurred copy.
+- shots: [{img|clip, mode, focus, move, archival, clip_start, speed, w}] - several cuts inside one beat
+  (time split by weight w, default equal). Captions/stat/label/arrow stay on the beat's timeline.
+- move: "parallax" = 2.5D depth camera move on a still (Depth-Anything-V2-Small; depth cached next to the image).
+- label: {"text": "Colorado River", "at": [x, y], "t": 0.3}  pin + tag popping in at t sec (x,y = fraction of frame).
+- arrow: {"from": [x, y], "to": [x, y], "t": 0.2}  arrow that draws itself.
+- Leave out spec["title"] (recommended): no title card, the hook starts on frame 1.
 """
 import sys, os, json, math, re, subprocess
 import numpy as np
@@ -144,6 +153,124 @@ def synth(text, engine, voice):
         out += [w, np.zeros(int(0.22 * m.sr), np.float32)]
     return np.concatenate(out), m.sr
 
+
+# ---------- v3: clips, parallax, pointers ----------
+_SHADE = None
+def legibility(arr):
+    """same vignette + top/bottom darkening that stills get, applied to a W x H frame (float array)."""
+    global _SHADE
+    if _SHADE is None:
+        yy = np.linspace(0, 1, H)[:, None, None]
+        _SHADE = vignette((W, H)) * (1 - 0.45 * np.clip((0.22 - yy) / 0.22, 0, 1) - 0.35 * np.clip((yy - 0.62) / 0.38, 0, 1))
+    return np.clip(arr * _SHADE, 0, 255).astype(np.uint8)
+
+def clip_frames(path, n, start, speed, mode, focus, archival):
+    """yield n PIL frames (W x H) from a video file, starting at `start` sec, played at `speed`."""
+    pr = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height:format=duration",
+                         "-of", "json", path], capture_output=True, text=True)
+    info = json.loads(pr.stdout); iw, ih = info["streams"][0]["width"], info["streams"][0]["height"]
+    dur = float(info["format"].get("duration", 0) or 0)
+    need = n / FPS * speed
+    if dur and start + need > dur: start = max(0.0, dur - need)
+    pts = f"setpts={1/speed:.4f}*PTS," if abs(speed - 1) > 1e-3 else ""
+    grade_f = ",hue=s=0,colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131" if archival else ",eq=saturation=1.1:contrast=1.05"
+    if mode == "full":
+        s_ = max(W / iw, H / ih); sw, sh_ = int(np.ceil(iw * s_ / 2) * 2), int(np.ceil(ih * s_ / 2) * 2)
+        x = int(clamp(focus[0] * sw - W / 2, 0, sw - W)); y = int(clamp(focus[1] * sh_ - H / 2, 0, sh_ - H))
+        fc = f"[0:v]{pts}fps={FPS},scale={sw}:{sh_}:flags=lanczos,crop={W}:{H}:{x}:{y}{grade_f}[o]"
+    else:
+        fw = W; fh = int(round(ih * W / iw / 2) * 2)
+        if fh > int(H * 0.62): fh = int(H * 0.62) // 2 * 2; fw = int(round(iw * fh / ih / 2) * 2)
+        yo = int(H * 0.43 - fh / 2)
+        fc = (f"[0:v]{pts}fps={FPS},split[a][b];[a]scale={W // 4}:{H // 4}:force_original_aspect_ratio=increase,crop={W // 4}:{H // 4},"
+              f"boxblur=8:2,scale={W}:{H},eq=brightness=-0.25[bg];[b]scale={fw}:{fh}:flags=lanczos[fg];"
+              f"[bg][fg]overlay=(W-w)/2:{yo}{grade_f}[o]")
+    cmd = ["ffmpeg", "-loglevel", "error", "-stream_loop", "-1", "-ss", f"{start:.3f}", "-i", path, "-filter_complex", fc,
+           "-map", "[o]", "-frames:v", str(n), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    pr = subprocess.Popen(cmd, stdout=subprocess.PIPE)
+    last = None
+    for _ in range(n):
+        buf = pr.stdout.read(W * H * 3)
+        if len(buf) < W * H * 3:
+            if last is None: last = Image.new("RGB", (W, H))
+            yield last; continue
+        arr = np.frombuffer(buf, np.uint8).reshape(H, W, 3).astype(np.float32)
+        last = Image.fromarray(legibility(arr)); yield last
+    pr.stdout.close(); pr.wait()
+
+_DEPTH = None
+def depth_map(path):
+    """Depth-Anything-V2-Small depth (0 far .. 1 near) for an image, cached as <img>.depth.png."""
+    cache = path + ".depth.png"
+    if os.path.exists(cache): return Image.open(cache).convert("L")
+    global _DEPTH
+    if _DEPTH is None:
+        from transformers import pipeline
+        _DEPTH = pipeline("depth-estimation", model="depth-anything/Depth-Anything-V2-Small-hf", device="cpu")
+    im = Image.open(path).convert("RGB")
+    dm = _DEPTH(im)["depth"].convert("L").resize(im.size, Image.BILINEAR)
+    dm = ImageOps.autocontrast(dm.filter(ImageFilter.GaussianBlur(3)))
+    dm.save(cache); return dm
+
+class Parallax:
+    """2.5D move: slow push-in while near pixels slide farther than far ones."""
+    def __init__(self, can, path, mode, focus=(0.5, 0.5), amp=0.045):
+        import cv2
+        self.cv2 = cv2; self.can = np.asarray(can); cw, ch = can.size
+        if mode == "full":
+            dm = depth_map(path); w0, h0 = dm.size
+            s_ = max(cw / w0, ch / h0); big = dm.resize((math.ceil(w0 * s_), math.ceil(h0 * s_)), Image.BILINEAR)
+            x = int(clamp(focus[0] * big.width - cw / 2, 0, big.width - cw)); y = int(clamp(focus[1] * big.height - ch / 2, 0, big.height - ch))
+            d = np.asarray(big.crop((x, y, x + cw, y + ch))).astype(np.float32) / 255
+        else:
+            d = np.zeros((ch, cw), np.float32)
+        self.d = d; self.amp = amp; self.cw, self.ch = cw, ch
+    def frame(self, t, D):
+        cv2 = self.cv2; p = smooth(t / D)
+        z = 1.02 + 0.10 * p
+        vw, vh = (self.cw / PAD) / z, (self.ch / PAD) / z
+        x0, y0 = self.cw / 2 - vw / 2, self.ch / 2 - vh / 2
+        xs = x0 + (np.arange(W, dtype=np.float32) + 0.5) * vw / W; ys = y0 + (np.arange(H, dtype=np.float32) + 0.5) * vh / H
+        mx, my = np.meshgrid(xs, ys)
+        dd = cv2.remap(self.d, mx, my, cv2.INTER_LINEAR)
+        k = (p - 0.5) * 2
+        mx2 = mx - (dd - 0.5) * self.amp * vw * k
+        my2 = my - (dd - 0.5) * self.amp * 0.35 * vh * k
+        out = cv2.remap(self.can, mx2.astype(np.float32), my2.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+        return Image.fromarray(out)
+
+def draw_pointers(img, b, t, acc):
+    d = ImageDraw.Draw(img)
+    lb = b.get("label")
+    if lb:
+        a = ease((t - lb.get("t", 0.3)) / 0.25)
+        if a > 0:
+            x, y = lb["at"][0] * W, lb["at"][1] * H
+            r = 16 * a
+            d.ellipse((x - r - 6, y - r - 6, x + r + 6, y + r + 6), fill=(0, 0, 0, 150))
+            d.ellipse((x - r, y - r, x + r, y + r), fill=acc + (255,))
+            f = F(ANTON, 62); txt = lb["text"].upper(); tw = d.textlength(txt, font=f)
+            bx = clamp(x - tw / 2 - 24, 30, W - tw - 78); by = y - 130
+            lay = Image.new("RGBA", img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
+            ld.rounded_rectangle((bx, by, bx + tw + 48, by + 92), 18, fill=(15, 15, 15, 225), outline=acc + (255,), width=4)
+            ld.text((bx + 24, by + 46), txt, font=f, fill=(255, 255, 255, 255), anchor="lm")
+            ld.line((x, by + 92, x, y - r - 4), fill=acc + (255,), width=5)
+            if a < 1: lay.putalpha(lay.getchannel("A").point(lambda v: int(v * a)))
+            img.alpha_composite(lay)
+    ar = b.get("arrow")
+    if ar:
+        a = ease((t - ar.get("t", 0.2)) / 0.6)
+        if a > 0:
+            x0, y0 = ar["from"][0] * W, ar["from"][1] * H; x1, y1 = ar["to"][0] * W, ar["to"][1] * H
+            xe, ye = x0 + (x1 - x0) * a, y0 + (y1 - y0) * a
+            for wdt, col in ((26, (0, 0, 0, 200)), (14, acc + (255,))):
+                d.line((x0, y0, xe, ye), fill=col, width=wdt)
+            ang = math.atan2(ye - y0, xe - x0); L = 56
+            pts = [(xe + 10 * math.cos(ang), ye + 10 * math.sin(ang)),
+                   (xe - L * math.cos(ang - 0.5), ye - L * math.sin(ang - 0.5)),
+                   (xe - L * math.cos(ang + 0.5), ye - L * math.sin(ang + 0.5))]
+            d.polygon(pts, fill=acc + (255,), outline=(0, 0, 0, 255))
+
 class Video:
     def __init__(self, spec_path):
         self.spec = json.load(open(spec_path)); self.dir = os.path.dirname(os.path.abspath(spec_path))
@@ -201,8 +328,13 @@ class Video:
 
     def frame(self, i, t, can, groups):
         b = self.beats[i]; D = self.durs[i]
-        img = camera(can, t, D, b.get("move", "in")).convert("RGBA")
+        return self.overlay(i, t, camera(can, t, D, b.get("move", "in")), groups)
+
+    def overlay(self, i, t, base, groups):
+        b = self.beats[i]
+        img = base.convert("RGBA")
         d = ImageDraw.Draw(img)
+        draw_pointers(img, b, t, self.acc)
         # title (beat 0) – fully visible from frame 1
         if i == 0 and self.spec.get("title"):
             ti = self.spec["title"]
@@ -241,13 +373,33 @@ class Video:
 
     def render_beat(self, i):
         b = self.beats[i]
-        can = build_canvas(os.path.join(self.dir, b["img"]), b.get("mode", "full"), b.get("archival", False), b.get("focus", [0.5, 0.5]), bool(b.get("stat")) or (i == 0 and bool(self.spec.get("title"))))
+        shots = b.get("shots") or [b]
+        D = self.durs[i]; n = int(round(D * FPS))
+        ws = [float(sh.get("w", 1)) for sh in shots]; tot = sum(ws)
+        bounds = []; acc = 0
+        for w_ in ws: a0 = int(round(acc / tot * n)); acc += w_; bounds.append((a0, int(round(acc / tot * n))))
         groups = caption_groups([(w, s + 0.0, e) for (w, s, e) in self.words[i]])
-        n = int(round(self.durs[i] * FPS)); tmp = os.path.join(self.build, f"b{i:02d}.tmp.mp4")
+        tmp = os.path.join(self.build, f"b{i:02d}.tmp.mp4")
         p = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                               "-r", str(FPS), "-i", "-", "-vf", "noise=alls=2:allf=t", "-c:v", "libx264", "-crf", "19",
                               "-preset", "veryfast", "-pix_fmt", "yuv420p", tmp], stdin=subprocess.PIPE)
-        for k in range(n): p.stdin.write(self.frame(i, k / FPS, can, groups).tobytes())
+        compact = bool(b.get("stat")) or (i == 0 and bool(self.spec.get("title")))
+        for sh, (k0, k1) in zip(shots, bounds):
+            nk = k1 - k0
+            if nk <= 0: continue
+            sd = nk / FPS
+            if sh.get("clip"):
+                for k, base in enumerate(clip_frames(os.path.join(self.dir, sh["clip"]), nk, sh.get("clip_start", 0),
+                                                     sh.get("speed", 1.0), sh.get("mode", "card"), sh.get("focus", [0.5, 0.5]), sh.get("archival", False))):
+                    p.stdin.write(self.overlay(i, (k0 + k) / FPS, base, groups).tobytes())
+            else:
+                path = os.path.join(self.dir, sh["img"]); mode = sh.get("mode", "full"); mv = sh.get("move", "in")
+                can = build_canvas(path, mode, sh.get("archival", False), sh.get("focus", [0.5, 0.5]), compact)
+                par = Parallax(can, path, mode, sh.get("focus", [0.5, 0.5])) if mv == "parallax" else None
+                for k in range(nk):
+                    tl = k / FPS
+                    base = par.frame(tl, sd) if par else camera(can, tl, sd, mv)
+                    p.stdin.write(self.overlay(i, (k0 + k) / FPS, base, groups).tobytes())
         p.stdin.close()
         if p.wait() == 0: os.replace(tmp, tmp.replace(".tmp", ""))
 
@@ -285,10 +437,15 @@ def build(spec_path, stills=False):
     print("durs", [round(x, 2) for x in v.durs], "total", round(sum(v.durs), 2))
     if stills:
         for i in range(len(v.beats)):
-            b = v.beats[i]
-            can = build_canvas(os.path.join(v.dir, b["img"]), b.get("mode", "full"), b.get("archival", False), b.get("focus", [0.5, 0.5]), bool(b.get("stat")) or (i == 0 and bool(v.spec.get("title"))))
-            g = caption_groups(v.words[i]); t = v.durs[i] * 0.5 if i else 0.0
-            v.frame(i, t, can, g).save(os.path.join(v.build, f"still{i:02d}.jpg"), quality=82)
+            b = v.beats[i]; g = caption_groups(v.words[i])
+            for j, sh in enumerate(b.get("shots") or [b]):
+                t = v.durs[i] * (0.5 if i else 0.0) if not b.get("shots") else v.durs[i] * (j + 0.5) / len(b["shots"])
+                if sh.get("clip"):
+                    base = next(clip_frames(os.path.join(v.dir, sh["clip"]), 1, sh.get("clip_start", 0) + 1.0, 1.0, sh.get("mode", "card"), sh.get("focus", [0.5, 0.5]), sh.get("archival", False)))
+                else:
+                    can = build_canvas(os.path.join(v.dir, sh["img"]), sh.get("mode", "full"), sh.get("archival", False), sh.get("focus", [0.5, 0.5]), bool(b.get("stat")) or (i == 0 and bool(v.spec.get("title"))))
+                    base = camera(can, 0.5, 1.0, "none")
+                v.overlay(i, t, base, g).save(os.path.join(v.build, f"still{i:02d}{chr(97 + j) if b.get('shots') else ''}.jpg"), quality=82)
         return
     from multiprocessing import Pool
     with Pool(os.cpu_count() or 2) as pool: pool.map(_rb, [(spec_path, i) for i in range(len(v.beats))])
