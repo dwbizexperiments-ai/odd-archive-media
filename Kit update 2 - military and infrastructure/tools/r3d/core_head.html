@@ -1,0 +1,112 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:InterB;src:url(file:///usr/share/fonts/opentype/inter/Inter-Bold.otf)}
+@font-face{font-family:InterX;src:url(file:///usr/share/fonts/opentype/inter/Inter-ExtraBold.otf)}
+@font-face{font-family:InterSB;src:url(file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf)}
+@font-face{font-family:Anton;src:url(file:///usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body>
+<canvas id="gl" style="display:none"></canvas><canvas id="out"></canvas>
+<script type="module">
+import * as THREE from 'file:///root/channel/r3d/three.module.min.js';
+const W = 1080, H = 1920;
+const glc = document.getElementById('gl'), out = document.getElementById('out');
+out.width = W; out.height = H; const ctx = out.getContext('2d');
+const R = new THREE.WebGLRenderer({canvas: glc, antialias: true, preserveDrawingBuffer: true});
+R.setSize(W, H, false); R.localClippingEnabled = true;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
+const S = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(38, W / H, 0.05, 600);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const sm = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+const hash = n => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
+
+// ---------- lights ----------
+const hemi = new THREE.HemisphereLight(0xcfefff, 0x0a2a30, 1.1); S.add(hemi);
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(20, 40, 15); S.add(sun);
+const rim = new THREE.DirectionalLight(0x9fe7ff, 0.8); rim.position.set(-20, 10, -25); S.add(rim);
+
+// ---------- textures ----------
+function gradTex(stops, w = 4, h = 512) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const lg = g.createLinearGradient(0, 0, 0, h); stops.forEach(([o, col]) => lg.addColorStop(o, col));
+  g.fillStyle = lg; g.fillRect(0, 0, w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const skyTex = gradTex([[0, '#2f6fae'], [0.45, '#7fb3dc'], [0.62, '#d6e8f2'], [1, '#d6e8f2']]);
+const underTex = gradTex([[0, '#4fc3cc'], [0.3, '#178796'], [0.65, '#0b5662'], [1, '#03252c']]);
+const xrayTex = gradTex([[0, '#11181c'], [1, '#050708']]);
+const bpTex = gradTex([[0, '#0c1f33'], [1, '#050c16']]);
+function radialTex(inner, outer) {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const rg = g.createRadialGradient(64, 64, 0, 64, 64, 64); rg.addColorStop(0, inner); rg.addColorStop(1, outer);
+  g.fillStyle = rg; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c);
+}
+const dotTex = radialTex('rgba(255,255,255,1)', 'rgba(255,255,255,0)');
+const shaftTex = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 256; const g = c.getContext('2d');
+  const lg = g.createLinearGradient(0, 0, 0, 256); lg.addColorStop(0, 'rgba(200,255,255,0.55)'); lg.addColorStop(1, 'rgba(200,255,255,0)');
+  g.fillStyle = lg; g.fillRect(0, 0, 64, 256); const h = g.getImageData(0, 0, 64, 256);
+  for (let y = 0; y < 256; y++) for (let x = 0; x < 64; x++) { const e = Math.sin(Math.PI * x / 63); h.data[(y * 64 + x) * 4 + 3] *= e * e; }
+  g.putImageData(h, 0, 0); return new THREE.CanvasTexture(c); })();
+
+// ---------- ocean surface ----------
+const surfGeo = new THREE.PlaneGeometry(260, 260, 120, 120); surfGeo.rotateX(-Math.PI / 2);
+const surfBase = surfGeo.attributes.position.array.slice();
+const surfTop = new THREE.Mesh(surfGeo, new THREE.MeshStandardMaterial({color: 0x1d5f86, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 1}));
+const surfUnder = new THREE.Mesh(surfGeo, new THREE.MeshBasicMaterial({color: 0x9ff3f6, transparent: true, opacity: 0.55, side: THREE.BackSide, fog: true}));
+S.add(surfTop, surfUnder);
+function waves(t, amp = 1) {
+  const p = surfGeo.attributes.position.array;
+  for (let i = 0; i < p.length; i += 3) { const x = surfBase[i], z = surfBase[i + 2];
+    p[i + 1] = amp * (0.18 * Math.sin(x * 0.35 + t * 1.3) + 0.12 * Math.cos(z * 0.42 + t * 1.1) + 0.06 * Math.sin((x + z) * 0.9 + t * 2.1)); }
+  surfGeo.attributes.position.needsUpdate = true; surfGeo.computeVertexNormals();
+}
+
+// ---------- underwater particles + light shafts ----------
+const NSNOW = 900; const snowGeo = new THREE.BufferGeometry(); const snowBase = new Float32Array(NSNOW * 3);
+for (let i = 0; i < NSNOW; i++) { snowBase[i * 3] = (hash(i) - .5) * 60; snowBase[i * 3 + 1] = (hash(i + 7) - .5) * 30; snowBase[i * 3 + 2] = (hash(i + 13) - .5) * 60; }
+snowGeo.setAttribute('position', new THREE.BufferAttribute(snowBase.slice(), 3));
+const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({map: dotTex, size: 0.09, transparent: true, opacity: 0.7, depthWrite: false, color: 0xd8ffff}));
+S.add(snow);
+const shafts = new THREE.Group(); S.add(shafts);
+for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5 + hash(i) * 3, 40), new THREE.MeshBasicMaterial({map: shaftTex, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, side: 2, fog: false}));
+  m.position.set((hash(i + 3) - .5) * 40, 0, (hash(i + 5) - .5) * 30 - 5); m.rotation.z = (hash(i + 9) - .5) * 0.3; shafts.add(m); }
+
+// ---------- bubbles (stateless) ----------
+const NB = 700; const bubGeo = new THREE.BufferGeometry(); bubGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NB * 3), 3));
+const bubbles = new THREE.Points(bubGeo, new THREE.PointsMaterial({map: dotTex, size: 0.16, transparent: true, opacity: 0.95, depthWrite: false, color: 0xffffff}));
+S.add(bubbles);
+// emitters: [{pos:Vector3, dir:Vector3, spread, speed, life, rate}] ; fills positions
+function emit(t, emitters) {
+  const p = bubGeo.attributes.position.array; let k = 0; const per = Math.floor(NB / Math.max(1, emitters.length));
+  for (const e of emitters) for (let j = 0; j < per; j++, k++) {
+    const age = ((t * e.rate + j / per) % 1); const a = age * e.life; const s1 = hash(j * 3.1 + 1), s2 = hash(j * 5.7 + 2), s3 = hash(j * 9.3 + 3);
+    const o = e.pos;
+    p[k * 3] = o.x + (s1 - .5) * e.spread + e.dir.x * e.speed * a + (s3 - .5) * a * e.spread;
+    p[k * 3 + 1] = o.y + e.dir.y * e.speed * a + (s2 - .5) * e.spread * 0.3 + (e.g || 0) * a * a;
+    p[k * 3 + 2] = o.z + (s2 - .5) * e.spread + e.dir.z * e.speed * a + (s1 - .5) * a * e.spread;
+    if (e.cut !== undefined && p[k * 3 + 1] > e.cut) p[k * 3 + 1] = -999;
+  }
+  for (; k < NB; k++) p[k * 3 + 1] = -999;
+  bubGeo.attributes.position.needsUpdate = true;
+}
+
+// ---------- generic helpers ----------
+function look(px, py, pz, tx, ty, tz, fov = 38) { cam.position.set(px, py, pz); cam.lookAt(tx, ty, tz); cam.fov = fov; cam.updateProjectionMatrix(); }
+function orb(tx, ty, tz, dist, az, el, fov = 38) { const A = az * Math.PI / 180, E = el * Math.PI / 180;
+  look(tx + dist * Math.cos(E) * Math.cos(A), ty + dist * Math.sin(E), tz + dist * Math.cos(E) * Math.sin(A), tx, ty, tz, fov); }
+function wpos(obj, off = [0, 0, 0]) { const v = new THREE.Vector3(...off); obj.localToWorld(v); return v; }
+function snowDrift(t) { const p = snowGeo.attributes.position.array; for (let i = 0; i < NSNOW; i++) { p[i * 3] = snowBase[i * 3] + Math.sin(t * 0.3 + i) * 0.3 - t * 0.2; p[i * 3 + 1] = snowBase[i * 3 + 1] + Math.sin(t * 0.2 + i * 2) * 0.3; p[i * 3 + 2] = snowBase[i * 3 + 2]; } snowGeo.attributes.position.needsUpdate = true; }
+function shaftSway(t, top) { shafts.children.forEach((m, i) => { m.position.y = top - 20; m.rotation.z = (hash(i + 9) - .5) * 0.3 + Math.sin(t * 0.4 + i) * 0.04; m.material.opacity = (0.18 + 0.08 * Math.sin(t * 0.7 + i * 1.3)) * clamp((m.position.distanceTo(cam.position) - 14) / 12); m.lookAt(cam.position.x, m.position.y, cam.position.z); }); }
+const grid = new THREE.PolarGridHelper(30, 16, 10, 64, 0x2c3a40, 0x1c262b); grid.position.y = -3; S.add(grid);
+// base environment: sets background/fog/visibility of shared things; scenes hide/show their own objects
+function baseEnv(mode) {
+  const under = mode === 'under', above = mode === 'above', xray = mode === 'xray', bp = mode === 'bp';
+  S.background = above ? skyTex : under ? underTex : xray ? xrayTex : bpTex;
+  S.fog = above ? new THREE.Fog(0xd6e8f2, 30, 160) : under ? new THREE.FogExp2(0x0f6672, 0.022) : null;
+  surfTop.visible = above; surfTop.material.opacity = 1; surfTop.material.depthWrite = true; surfUnder.visible = under; snow.visible = under; shafts.visible = under; grid.visible = xray;
+  hemi.intensity = under ? 1.3 : above ? 1.2 : 0.9; sun.intensity = under ? 1.4 : above ? 2.6 : 1.6;
+  bubbles.visible = false; bubbles.material.color.set(0xffffff);
+}

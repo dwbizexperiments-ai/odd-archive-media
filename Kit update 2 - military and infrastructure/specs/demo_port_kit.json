@@ -1,0 +1,238 @@
+{
+ "slug": "how_mega_ships_unload",
+ "title": {
+  "top": "HOW IT WORKS",
+  "big": "Unloading a Mega-Ship"
+ },
+ "sets": {
+  "port": [
+   "port",
+   {
+    "env": "golden"
+   }
+  ]
+ },
+ "actors": {
+  "truck": {
+   "make": "(() => { const t = K.veh.truck('flatbed', 0xc0392b); const c = K.veh.container(K.CONT[2]); c.position.set(-3, 1.4, 0); t.add(c); return t; })()",
+   "set": "port",
+   "p": [
+    -250,
+    0,
+    -75
+   ]
+  },
+  "person": {
+   "make": "K.person({hat: 'hard', vest: true, seed: 3})",
+   "set": "port",
+   "p": [
+    -40,
+    1,
+    -12
+   ],
+   "ry": 200
+  }
+ },
+ "beats": [
+  {
+   "say": "This ship can carry twenty-four thousand containers' worth of cargo, and the port wants it empty in days, not weeks.",
+   "set": "port",
+   "shot": {
+    "t": "reveal",
+    "at": "$ship",
+    "az": [
+     150,
+     200
+    ],
+    "fill": [
+     2.2,
+     0.75
+    ],
+    "el": [
+     3,
+     22
+    ]
+   }
+  },
+  {
+   "say": "Every hour it sits at the dock costs the shipping line money.",
+   "tag": "TIME IS MONEY",
+   "shot": {
+    "t": "flyby",
+    "at": "$ship",
+    "az": 160,
+    "h": 10
+   }
+  },
+  {
+   "say": "So the moment it ties up, giant cranes roll along the quay on rails and line up over the deck.",
+   "tag": "SHIP-TO-SHORE CRANES",
+   "shot": {
+    "t": "low",
+    "at": "$cranes.2",
+    "az": [
+     200,
+     230
+    ],
+    "fill": [
+     0.7,
+     0.9
+    ],
+    "el": [
+     2,
+     8
+    ]
+   }
+  },
+  {
+   "say": "Each crane lifts one box at a time, grabbing it by the four corners with a frame called a spreader.",
+   "tag": "THE SPREADER",
+   "shot": {
+    "t": "orbit",
+    "at": "$cranes.2",
+    "az": [
+     215,
+     240
+    ],
+    "el": [
+     12,
+     18
+    ],
+    "fill": [
+     1.1,
+     1.35
+    ]
+   },
+   "pins": [
+    {
+     "text": "SPREADER",
+     "at": "$cranes.2",
+     "top": false,
+     "off": [
+      0,
+      -8,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "say": "But before any lift, dockworkers unlock the twist locks that pin each box to the one below.",
+   "tag": "TWIST LOCKS",
+   "shot": {
+    "t": "push",
+    "at": "person",
+    "fill": [
+     0.25,
+     0.6
+    ],
+    "az": [
+     200,
+     215
+    ],
+    "el": 10
+   }
+  },
+  {
+   "say": "A good crane driver makes about thirty moves an hour, and several cranes can work one ship at once.",
+   "stat": {
+    "big": "~30 / HOUR",
+    "sub": "MOVES PER CRANE"
+   },
+   "shot": {
+    "t": "orbit",
+    "at": "@cranes",
+    "r": 220,
+    "az": [
+     150,
+     175
+    ],
+    "el": [
+     25,
+     30
+    ],
+    "fill": 0.9
+   }
+  },
+  {
+   "say": "But they can't grab just any box. A computer plans the order, so the ship never leans or twists.",
+   "tag": "STOWAGE PLAN",
+   "shot": {
+    "t": "top",
+    "at": "$ship",
+    "fill": [
+     0.85,
+     1.0
+    ]
+   }
+  },
+  {
+   "say": "On the dock, trucks race each box to towering stacks in the yard.",
+   "tag": "THE YARD",
+   "move": {
+    "truck": {
+     "from": [
+      -300,
+      0,
+      -75
+     ],
+     "to": [
+      -200,
+      0,
+      -75
+     ]
+    }
+   },
+   "shot": {
+    "t": "track",
+    "at": "truck",
+    "off": [
+     -18,
+     7,
+     14
+    ],
+    "az": [
+     0,
+     25
+    ]
+   }
+  },
+  {
+   "say": "Every box carries its own ID code, so the port knows exactly where each one is.",
+   "tag": "TRACKED",
+   "shot": {
+    "t": "orbit",
+    "at": "@stacks",
+    "r": 150,
+    "az": [
+     150,
+     170
+    ],
+    "el": [
+     24,
+     30
+    ],
+    "fill": 1.0
+   }
+  },
+  {
+   "say": "And by the time the last one is off, the next ship's worth of boxes is already waiting to go on.",
+   "shot": {
+    "t": "pull",
+    "at": "$ship",
+    "az": [
+     140,
+     175
+    ],
+    "fill": [
+     1.1,
+     0.55
+    ],
+    "el": [
+     8,
+     22
+    ]
+   }
+  }
+ ]
+}
