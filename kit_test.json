@@ -1,0 +1,17 @@
+{"slug": "kit_test", "title": {"top": "KIT TEST", "big": "Runner Test"},
+ "sets": {"stage": ["stage", {"env": "blueprint", "plinth": 70}], "globe": ["globe"], "air": ["airport"], "hw": ["highway"], "town": ["town19", {"env": "dusk"}], "uw": ["underwater"], "cs": ["countryside", {"env": "golden"}], "rail": ["railway"]},
+ "actors": {"sub": {"make": "K.veh.submarine({internals: true})", "set": "stage", "p": [0, 8, 0]},
+            "arc": {"make": "(() => { const g = SETS.globe; g.userData.pin(40.7, -74); g.userData.pin(51.5, -0.1); return g.userData.arc([40.7, -74], [51.5, -0.1]); })()", "set": "globe"},
+            "train": {"make": "K.veh.train(['hst', 'passenger', 'passenger', 'passenger', 'hstEnd'])", "set": "rail"},
+            "sub2": {"make": "K.veh.submarine()", "set": "uw", "p": [0, -25, -10], "ry": 20}},
+ "beats": [
+  {"say": "a", "set": "stage", "shot": {"t": "orbit", "at": "sub", "az": [20, 40], "el": 18}},
+  {"say": "b", "set": "stage", "fx": {"xray": {"sub": [1, 1]}}, "shot": {"t": "orbit", "at": "sub", "az": [30, 50], "el": 25}, "tag": "X-RAY"},
+  {"say": "c", "set": "globe", "fx": {"grow": {"arc": [0.2, 0.8]}}, "shot": {"t": "globe", "a": [35, -50], "b": [45, -40], "d": [3.2, 2.6]}, "tag": "ROUTE"},
+  {"say": "d", "set": "air", "fx": {"takeoff": [0.45, 0.55]}, "shot": {"t": "track", "at": "$taker", "off": [-40, 6, 30]}, "tag": "TAKEOFF"},
+  {"say": "e", "set": "hw", "shot": {"t": "orbit", "at": "@interchange", "r": 300, "az": [30, 45], "el": 40}},
+  {"say": "f", "set": "town", "shot": {"t": "dolly", "p": [[50, 2.5, -2], [40, 2.5, -2]], "l": [[0, 3, 0], [-10, 3, 0]]}},
+  {"say": "g", "set": "uw", "shot": {"t": "orbit", "at": "sub2", "az": [200, 220], "el": 5, "fill": 0.9}},
+  {"say": "h", "set": "cs", "shot": {"t": "reveal", "at": "@wind", "r": 200}},
+  {"say": "i", "set": "rail", "move": {"train": {"path": "@main", "u": [0.3, 0.36]}}, "shot": {"t": "track", "at": "train", "off": [-10, 6, 25]}}
+ ]}

@@ -1,0 +1,74 @@
+{
+ "slug": "how_lighthouse_lenses_work_3d",
+ "beats": [
+  {
+   "say": "This giant glass beehive can throw the light of one small flame more than twenty miles out to sea.",
+   "show": "This giant glass beehive can throw the light of one small flame more than 20 miles out to sea.",
+   "img": "x"
+  },
+  {
+   "say": "Here's the problem it solved.",
+   "img": "x"
+  },
+  {
+   "say": "A bare flame sends light in every direction, up at the sky and down at the floor.",
+   "img": "x"
+  },
+  {
+   "say": "Tests found an open flame wastes about ninety-seven percent of its light.",
+   "show": "Tests found an open flame wastes about 97% of its light.",
+   "img": "x"
+  },
+  {
+   "say": "A normal lens could focus it into a beam, but one big enough would be a thick, heavy slab of glass.",
+   "img": "x"
+  },
+  {
+   "say": "In eighteen twenty-two, a French engineer named Augustin Fresnel had a clever idea.",
+   "show": "In 1822, a French engineer named Augustin Fresnel had a clever idea.",
+   "img": "x"
+  },
+  {
+   "say": "A lens only bends light at its curved surface. All the glass inside is dead weight.",
+   "img": "x"
+  },
+  {
+   "say": "So he cut the lens into thin rings, and collapsed them into a flat, light panel.",
+   "img": "x"
+  },
+  {
+   "say": "Then he added rows of prisms above and below, to catch the light escaping up and down, and bounce it out to sea.",
+   "img": "x"
+  },
+  {
+   "say": "Stack it all around the flame, and you get this beehive.",
+   "img": "x"
+  },
+  {
+   "say": "It sends about eighty percent of the light out to sea.",
+   "show": "It sends about 80% of the light out to sea.",
+   "img": "x"
+  },
+  {
+   "say": "In eighteen twenty-three, the first one was lit at Cordouan lighthouse in France, and it could be seen more than twenty miles away.",
+   "show": "In 1823, the first one was lit at Cordouan lighthouse in France, and it could be seen more than 20 miles away.",
+   "img": "x"
+  },
+  {
+   "say": "To make it flash, the whole lens turns, sweeping bright beams past each ship.",
+   "img": "x"
+  },
+  {
+   "say": "Some heavy lenses even floated on a bath of liquid mercury, so they could spin almost without friction.",
+   "img": "x"
+  },
+  {
+   "say": "And every lighthouse got its own flash pattern, so sailors know exactly which one they're seeing.",
+   "img": "x"
+  },
+  {
+   "say": "Follow for more how it works.",
+   "img": "x"
+  }
+ ]
+}

@@ -1,0 +1,87 @@
+{
+ "accent": [
+  255,
+  196,
+  46
+ ],
+ "title": {
+  "top": "How it works",
+  "big": "Lady Liberty"
+ },
+ "captions": {
+  "TikTok": "The Statue of Liberty's skin is only as thick as two pennies. Here's how she stays standing 🗽 #howitworks #statueofliberty #engineering #history #learnontiktok #fyp",
+  "Instagram": "The Statue of Liberty's skin is only as thick as two pennies. Here's how she stays standing 🗽 #howitworks #statueofliberty #engineering #history #historyfacts #reels",
+  "YouTube title": "How the Statue of Liberty Stays Standing",
+  "YouTube description": "Hand-hammered copper as thin as two pennies, hung on Gustave Eiffel's iron skeleton so it can sway in the wind. Here's how Lady Liberty was built and why she bends instead of breaking. #shorts #howitworks #statueofliberty #engineering #history"
+ },
+ "slug": "statue_of_liberty_3d",
+ "beats": [
+  {
+   "say": "The Statue of Liberty's copper skin is only about as thick as two pennies.",
+   "img": "x"
+  },
+  {
+   "say": "So how has a hundred and fifty-one foot statue survived harbor winds for a hundred and forty years? The secret is hidden inside her.",
+   "img": "x",
+   "show": "So how has a 151-foot statue survived harbor winds for 140 years? The secret is hidden inside her."
+  },
+  {
+   "say": "It started in a Paris workshop, in the eighteen seventies.",
+   "img": "x",
+   "show": "It started in a Paris workshop, in the 1870s."
+  },
+  {
+   "say": "Sculptor Frédéric Bartholdi scaled his model up, step by step, into full-size plaster sections.",
+   "img": "x"
+  },
+  {
+   "say": "Carpenters built wooden molds around the plaster.",
+   "img": "x"
+  },
+  {
+   "say": "Then workers hammered thin copper sheets into the molds by hand, pushing the metal into shape from behind.",
+   "img": "x"
+  },
+  {
+   "say": "About three hundred sheets, each about two point four millimeters thick.",
+   "img": "x",
+   "show": "About 300 sheets, each about 2.4 millimeters thick."
+  },
+  {
+   "say": "Copper this thin can't stand up on its own. So Bartholdi brought in an engineer: Gustave Eiffel.",
+   "img": "x"
+  },
+  {
+   "say": "She was fully assembled in Paris first, then taken apart and shipped to New York in two hundred fourteen crates.",
+   "img": "x",
+   "show": "She was fully assembled in Paris first, then taken apart and shipped to New York in 214 crates."
+  },
+  {
+   "say": "And that famous green came later. She was originally a shiny copper brown.",
+   "img": "x"
+  },
+  {
+   "say": "Now, the secret. Before his famous tower, Eiffel designed an iron tower inside the statue, with a lighter frame branching out toward the skin.",
+   "img": "x"
+  },
+  {
+   "say": "The copper isn't welded on. It hangs from about fifteen hundred copper saddles, so it can flex and slide.",
+   "img": "x",
+   "show": "The copper isn't welded on. It hangs from about 1,500 copper saddles, so it can flex and slide."
+  },
+  {
+   "say": "Where iron touches copper, it corrodes, so in the nineteen eighties, the worn iron bars were replaced with stainless steel.",
+   "img": "x",
+   "show": "Where iron touches copper, it corrodes, so in the 1980s, the worn iron bars were replaced with stainless steel."
+  },
+  {
+   "say": "But the design still works. In strong winds, she sways about three inches, and the torch even more.",
+   "img": "x",
+   "show": "But the design still works. In strong winds, she sways about 3 inches, and the torch even more."
+  },
+  {
+   "say": "She doesn't fight the wind. She was built to move with it.",
+   "img": "x"
+  }
+ ]
+}

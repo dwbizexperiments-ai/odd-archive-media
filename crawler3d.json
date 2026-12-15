@@ -1,0 +1,92 @@
+{
+ "accent": [
+  255,
+  196,
+  46
+ ],
+ "title": {
+  "top": "How it works",
+  "big": "NASA's Crawler"
+ },
+ "captions": {
+  "TikTok": "NASA moves its moon rockets on a 6.6-million-pound vehicle that tops out at 1 mph 🚀🐢 #howitworks #nasa #space #engineering #learnontiktok #fyp",
+  "Instagram": "NASA moves its moon rockets on a 6.6-million-pound vehicle that tops out at 1 mph 🚀🐢 #howitworks #nasa #space #engineering #historyfacts #reels",
+  "YouTube title": "How NASA Moves a Rocket to the Launch Pad",
+  "YouTube description": "Meet the crawler-transporter: 6.6 million pounds, eight tracks, one-ton shoes, a self-leveling deck and a road paved with river rock. It has carried Saturn Vs, Space Shuttles and now the SLS. #shorts #howitworks #nasa #space #engineering"
+ },
+ "slug": "nasa_crawler_3d",
+ "beats": [
+  {
+   "say": "NASA moves its biggest rockets to the launch pad at one mile per hour.",
+   "img": "x",
+   "show": "NASA moves its biggest rockets to the launch pad at 1 mph."
+  },
+  {
+   "say": "And the scariest part of the trip is the last few hundred feet.",
+   "img": "x"
+  },
+  {
+   "say": "Rockets are stacked standing up, inside the huge Vehicle Assembly Building.",
+   "img": "x"
+  },
+  {
+   "say": "Then the rocket and its launch tower, together, have to travel three or four miles to the pad.",
+   "img": "x",
+   "show": "Then the rocket and its launch tower, together, have to travel 3 or 4 miles to the pad."
+  },
+  {
+   "say": "So in the nineteen sixties, NASA built two crawler-transporters, the biggest self-powered land vehicles in the world.",
+   "img": "x",
+   "show": "So in the 1960s, NASA built two crawler-transporters, the biggest self-powered land vehicles in the world."
+  },
+  {
+   "say": "Each one weighs about six point six million pounds, and is about the size of a baseball infield.",
+   "img": "x",
+   "show": "Each one weighs about 6.6 million pounds, and is about the size of a baseball infield."
+  },
+  {
+   "say": "It rolls on eight tank-like tracks. Each track has fifty-seven shoes, and every shoe weighs about a ton.",
+   "img": "x",
+   "show": "It rolls on 8 tank-like tracks. Each track has 57 shoes, and every shoe weighs about a ton."
+  },
+  {
+   "say": "Diesel engines run generators, which power sixteen electric motors.",
+   "img": "x",
+   "show": "Diesel engines run generators, which power 16 electric motors."
+  },
+  {
+   "say": "It doesn't get miles per gallon. It gets feet per gallon.",
+   "img": "x"
+  },
+  {
+   "say": "Even the road is special. It's about seven feet deep, topped with river rock from Alabama and Tennessee.",
+   "img": "x",
+   "show": "Even the road is special. It's about 7 feet deep, topped with river rock from Alabama and Tennessee."
+  },
+  {
+   "say": "The rounded stones help soak up vibration, and they're less likely to throw sparks.",
+   "img": "x"
+  },
+  {
+   "say": "These crawlers carried the Saturn Five moon rockets, then thirty years of space shuttles, and today, NASA's newest moon rocket.",
+   "img": "x",
+   "show": "These crawlers carried the Saturn Five moon rockets, then 30 years of space shuttles, and today, NASA's newest moon rocket."
+  },
+  {
+   "say": "But that scary part? It's the ramp up to the launch pad.",
+   "img": "x"
+  },
+  {
+   "say": "As the crawler climbs, the rocket wants to lean, and a rocket that tall can't lean even a little.",
+   "img": "x"
+  },
+  {
+   "say": "So hydraulic jacks at each corner keep adjusting, holding the deck level to within a fraction of a degree.",
+   "img": "x"
+  },
+  {
+   "say": "The crawler tilts. The rocket never does.",
+   "img": "x"
+  }
+ ]
+}

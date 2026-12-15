@@ -1,0 +1,53 @@
+// ---------- 2D overlay ----------
+const ACC = '#ffc42e';
+function shadowText(txt, x, y, font, fill, align = 'center') { ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'middle';
+  ctx.shadowColor = 'rgba(0,0,0,0.75)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 3; ctx.fillStyle = fill; ctx.fillText(txt, x, y); ctx.shadowBlur = 0; ctx.shadowOffsetY = 0; }
+function tagAt(text, x, y, a = 1, dot = true) { ctx.save(); ctx.globalAlpha = a; ctx.font = '600 30px InterSB'; ctx.letterSpacing = '4px'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + (dot ? 34 : 0);
+  ctx.shadowColor = 'rgba(0,0,0,0.8)'; ctx.shadowBlur = 14; ctx.fillStyle = '#f4f1e8'; ctx.fillText(text, x + (dot ? 17 : 0), y);
+  if (dot) { ctx.shadowBlur = 0; ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(x - w / 2 + 8, y, 7, 0, 7); ctx.fill(); } ctx.restore(); }
+function pinAt(text, v, a) { const p = v.clone().project(cam); if (p.z > 1) return; const x = (p.x * .5 + .5) * W, y = (-p.y * .5 + .5) * H;
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y - 70); ctx.stroke();
+  ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(x, y, 7, 0, 7); ctx.fill();
+  ctx.font = '600 28px InterSB'; ctx.letterSpacing = '3px'; const w = ctx.measureText(text).width + 36; const bx = clamp(x - w / 2, 20, W - w - 20);
+  ctx.fillStyle = 'rgba(10,14,16,0.72)'; ctx.beginPath(); ctx.roundRect(bx, y - 70 - 46, w, 46, 23); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(text, bx + 18, y - 70 - 22); ctx.restore(); }
+function statBox(st) { const k = ease((st.tt - (window._bs + st.t0)) / 0.35); const s = 0.85 + 0.15 * k; ctx.save(); ctx.globalAlpha = k; ctx.translate(W / 2, 330); ctx.scale(s, s);
+  ctx.font = '120px Anton'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; const w = ctx.measureText(st.big).width + 80, h = 150;
+  ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 24; ctx.fillStyle = ACC; ctx.fillText(st.big, 0, 0); ctx.shadowBlur = 0;
+  ctx.strokeStyle = ACC; ctx.lineWidth = 6; const c = 34, x0 = -w / 2, y0 = -h / 2;
+  [[x0, y0, 1, 1], [-x0, y0, -1, 1], [x0, -y0, 1, -1], [-x0, -y0, -1, -1]].forEach(([x, y, dx, dy]) => { ctx.beginPath(); ctx.moveTo(x + dx * c, y); ctx.lineTo(x, y); ctx.lineTo(x, y + dy * c); ctx.stroke(); });
+  ctx.font = '600 30px InterSB'; ctx.letterSpacing = '4px'; ctx.fillStyle = '#111'; const sw = ctx.measureText(st.sub).width + 30; ctx.fillStyle = 'rgba(15,15,15,0.85)';
+  ctx.fillRect(-sw / 2, h / 2 + 12, sw, 46); ctx.fillStyle = '#fff'; ctx.fillText(st.sub, 0, h / 2 + 36); ctx.restore(); }
+function groups(words) { const gs = []; let cur = [];
+  for (const w of words) { cur.push(w); if (cur.length === 3 || /[.,!?;:]$/.test(w[0]) || (cur.length === 2 && (cur[0][0] + w[0]).length > 14)) { gs.push(cur); cur = []; } }
+  if (cur.length) gs.push(cur); return gs; }
+const KEY = /^[0-9]|PSI|psi/;
+function captions(words, lt) { const gs = groups(words); let g = null;
+  for (let i = 0; i < gs.length; i++) { const st = gs[i][0][1], en = i + 1 < gs.length ? gs[i + 1][0][1] : 1e9; if (lt >= st - 0.05 && lt < en) g = gs[i]; }
+  if (!g) return; ctx.font = '68px InterX'; ctx.letterSpacing = '0px'; const sp = 18; const ws = g.map(w => ctx.measureText(w[0]).width); const tot = ws.reduce((a, b) => a + b, 0) + sp * (g.length - 1);
+  let x = W / 2 - tot / 2; const y = H * 0.70;
+  g.forEach((w, i) => { const active = lt >= w[1] - 0.02; const col = (lt >= w[1] && lt < (w[2] + 0.15)) ? ACC : (KEY.test(w[0]) ? ACC : '#ffffff');
+    ctx.globalAlpha = 1; shadowText(w[0], x + ws[i] / 2, y, '68px InterX', col); x += ws[i] + sp; }); ctx.globalAlpha = 1; }
+
+// ---------- frame entry ----------
+let TJ = null; window.setTiming = tj => { TJ = tj; TJ.starts = []; let a = 0; for (const d of TJ.durs) { TJ.starts.push(a); a += d; } TJ.total = a; };
+window.frame = (t) => {
+  let i = TJ.starts.length - 1; while (i > 0 && TJ.starts[i] > t) i--; const D = TJ.durs[i], lt = t - TJ.starts[i]; window._bs = TJ.starts[i];
+  bubbles.material.color.set(0xffffff); if (typeof resetScene === 'function') resetScene(t); (window.preHooks || []).forEach(f => f(t));
+
+  const info = shots[Math.min(i, shots.length - 1)](clamp(lt / D), D, t) || {};
+  R.render(S, cam); ctx.clearRect(0, 0, W, H); ctx.drawImage(glc, 0, 0, W, H);
+  // vignette + top/bottom shade
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.45)'); ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  const fadeIn = clamp(lt / 0.3);
+  if (i === 0) { tagAt(TITLE.top, W / 2, 190, 1); shadowText(TITLE.big, W / 2, 270, '96px Anton', '#ffffff'); }
+  else if (info.tag) tagAt(info.tag, W / 2, 200, fadeIn);
+  if (info.pins) info.pins.forEach((p, k) => pinAt(p.text, p.pos, clamp((lt - 0.4 - k * 0.3) / 0.3)));
+  if (info.stat) statBox(info.stat);
+  if (info.level !== undefined) { const deg = (info.level * 180 / Math.PI).toFixed(1); tagAt('PITCH ' + (deg === '-0.0' ? '0.0' : deg) + '°', W / 2, 1100, 1, false); }
+  captions(TJ.words[i], lt);
+  return out.toDataURL('image/jpeg', 0.9);
+};
+document.fonts.load('68px InterX').then(() => document.fonts.load('96px Anton')).then(() => document.fonts.load('30px InterSB')).then(() => { window.ready = true; });
+</script></body></html>
