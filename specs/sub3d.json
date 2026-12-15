@@ -1,0 +1,63 @@
+{
+ "slug": "how_submarines_dive_3d",
+ "beats": [
+  {
+   "say": "A submarine can weigh thousands of tons, yet it can sink, hover, or shoot back to the surface, on command.",
+   "img": "x"
+  },
+  {
+   "say": "The secret is a set of tanks, hidden between two hulls.",
+   "img": "x"
+  },
+  {
+   "say": "On the surface, those ballast tanks are full of air, so the sub floats like an empty bottle.",
+   "img": "x"
+  },
+  {
+   "say": "To dive, the crew opens vents on top of the tanks.",
+   "img": "x"
+  },
+  {
+   "say": "Air rushes out the top, and seawater floods in through holes in the bottom.",
+   "img": "x"
+  },
+  {
+   "say": "Now the sub is heavier, and it slips under the waves.",
+   "img": "x"
+  },
+  {
+   "say": "But to hover at one depth, it has to weigh exactly as much as the water it pushes aside.",
+   "img": "x"
+  },
+  {
+   "say": "So smaller trim tanks pump water in and out, and shift it front to back to keep it level.",
+   "img": "x"
+  },
+  {
+   "say": "Fins called diving planes work like airplane wings, steering it up or down as it moves.",
+   "img": "x"
+  },
+  {
+   "say": "To come back up, the vents close, and compressed air is blown into the tanks.",
+   "img": "x"
+  },
+  {
+   "say": "That air is squeezed to about two hundred times normal air pressure, and it shoves the water back out the bottom.",
+   "show": "That air is squeezed to about 200 times normal air pressure, and it shoves the water back out the bottom.",
+   "img": "x"
+  },
+  {
+   "say": "In an emergency, the crew can blow every tank at once, and the sub rockets to the surface.",
+   "img": "x"
+  },
+  {
+   "say": "And the idea is old. Around sixteen twenty, a Dutch inventor tested a submarine powered by oars, in the River Thames.",
+   "show": "And the idea is old. Around 1620, a Dutch inventor tested a submarine powered by oars, in the River Thames.",
+   "img": "x"
+  },
+  {
+   "say": "Follow for more how it works.",
+   "img": "x"
+  }
+ ]
+}
