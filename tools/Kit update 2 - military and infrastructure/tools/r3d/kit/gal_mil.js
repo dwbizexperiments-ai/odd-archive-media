@@ -1,0 +1,15 @@
+window.GALLERY_ITEMS = [
+  ['FIGHTER', () => K.veh.fighter({burner: true}), 'day', 30, 15, 0.9],
+  ['WARBIRD', () => K.veh.warbird(), 'day', 30, 15, 0.9],
+  ['TANK', () => K.veh.tank(), 'day', 35, 15, 0.9],
+  ['JEEP', () => K.veh.jeep(), 'day', 35, 15, 0.9],
+  ['STAR FORT', () => K.bld.starFort(), 'day', 30, 40, 0.95],
+  ['BUNKER', () => K.bld.bunker(), 'overcast', 30, 15, 0.9],
+  ['CASTLE', () => K.bld.castle(), 'day', 35, 25, 0.95],
+  ['SHELTER', () => K.bld.shelter(), 'day', 30, 15, 0.9],
+  ['AIRBASE', () => K.set.airbase(), 'day', 0, 0, 1, {floor: false, cam: {p: [200, 50, -250], l: [-100, 5, -440]}}],
+  ['NAVAL BASE', () => K.set.navalBase(), 'overcast', 0, 0, 1, {floor: false, cam: {p: [300, 120, 600], l: [-100, 10, 100]}}],
+  ['FORTRESS', () => K.set.fortress(), 'golden', 0, 0, 1, {floor: false, cam: {p: [250, 160, 80], l: [0, 5, -300]}}],
+  ['BRIDGE BAY', () => K.set.bridgeBay(), 'golden', 0, 0, 1, {floor: false, cam: {p: [1100, 160, 700], l: [0, 90, 0]}}],
+  ['TUNNEL', () => K.set.tunnelSection(), 'studio', 0, 0, 1, {floor: false, cam: {p: [40, -18, 60], l: [0, -34, 0], fog: false}}],
+];
