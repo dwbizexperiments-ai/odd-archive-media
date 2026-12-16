@@ -1,0 +1,420 @@
+{
+ "slug": "berlin_airlift",
+ "title": {
+  "top": "FIELD ARCHIVE",
+  "big": "The City Fed by Air"
+ },
+ "sets": {
+  "b": [
+   "airlift",
+   {
+    "env": "overcast"
+   }
+  ],
+  "m": [
+   "mapTable",
+   {
+    "env": "studio"
+   }
+  ]
+ },
+ "actors": {
+  "p1": {
+   "make": "K.veh.c54()",
+   "set": "b",
+   "hide": true,
+   "spin": false
+  },
+  "p2": {
+   "make": "K.veh.c54()",
+   "set": "b",
+   "hide": true,
+   "spin": false
+  },
+  "p3": {
+   "make": "K.veh.c54()",
+   "set": "b",
+   "hide": true,
+   "spin": false
+  },
+  "p4": {
+   "make": "K.veh.c54()",
+   "set": "b",
+   "hide": true,
+   "spin": false
+  }
+ },
+ "beats": [
+  {
+   "say": "For almost a year, airplanes kept two million people alive. On the busiest day, one arrived about every minute. How?",
+   "show": "For almost a year, airplanes kept 2 million people alive. On the busiest day, one arrived about every minute. How?",
+   "set": "b",
+   "env": "day",
+   "fog": 3,
+   "code": "[['p1',0],['p2',1],['p3',2],['p4',3]].forEach(([k,i])=>{const p=A[k];p.visible=true;p.userData.spin(t);const x=-760-i*95+u*270;p.position.set(x,90+(-x-420)*0.13-20+i*2,i%2?16:0);p.rotation.set(0,0,-0.05)});",
+   "shot": {
+    "t": "track",
+    "at": "p1",
+    "off": [
+     40,
+     11,
+     40
+    ],
+    "az": [
+     0,
+     14
+    ],
+    "lookOff": [
+     1,
+     0,
+     0
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "In June nineteen forty-eight, the Soviet Union cut every road, railway and canal into West Berlin.",
+   "show": "In June 1948, the Soviet Union cut every road, railway and canal into West Berlin.",
+   "tag": "JUNE 1948",
+   "set": "m",
+   "env": "studio",
+   "code": "SETS.m.userData.st({t,cut:Math.min(1,Math.max(0,u*1.9-0.35))});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      18,
+      200,
+      140
+     ],
+     [
+      20,
+      172,
+      116
+     ]
+    ],
+    "l": [
+     [
+      12,
+      0,
+      4
+     ],
+     [
+      16,
+      0,
+      0
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "The city was surrounded. The Allies could give it up, or try something that sounded impossible: feed it from the sky.",
+   "tag": "WEST BERLIN",
+   "set": "b",
+   "env": "overcast",
+   "fog": 3,
+   "code": "K.near(20);[['p1',0],['p2',1],['p3',2],['p4',3]].forEach(([k,i])=>{const p=A[k];p.visible=true;p.userData.spin(t);p.position.set(-1500+u*300-i*300,330+i*20,-500+i*200)});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -1500,
+      420,
+      1250
+     ],
+     [
+      -1150,
+      460,
+      1300
+     ]
+    ],
+    "l": [
+     [
+      0,
+      0,
+      -100
+     ],
+     [
+      100,
+      0,
+      -100
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "Berlin needed about forty-five hundred tons a day. And most of what they flew in wasn't food. It was coal.",
+   "show": "Berlin needed about 4,500 tons a day. And most of what they flew in wasn't food. It was coal.",
+   "stat": {
+    "big": "4,500 TONS",
+    "sub": "NEEDED EVERY DAY"
+   },
+   "env": "overcast",
+   "fog": 2.4,
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -46,
+      12,
+      -262
+     ],
+     [
+      -30,
+      9,
+      -266
+     ]
+    ],
+    "l": [
+     [
+      -6,
+      9,
+      -314
+     ],
+     [
+      -2,
+      8,
+      -312
+     ]
+    ],
+    "fov": 60
+   }
+  },
+  {
+   "say": "So pilots flew a conveyor belt in the sky. In through two air corridors, and out through a third.",
+   "tag": "THREE AIR CORRIDORS",
+   "set": "m",
+   "env": "studio",
+   "code": "SETS.m.userData.st({t,cut:1,cor:Math.min(1,u*2.2)});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      14,
+      176,
+      128
+     ],
+     [
+      12,
+      158,
+      112
+     ]
+    ],
+    "l": [
+     [
+      12,
+      0,
+      4
+     ],
+     [
+      12,
+      0,
+      2
+     ]
+    ],
+    "fov": 54
+   }
+  },
+  {
+   "say": "Planes came in about three minutes apart. Miss your landing, and there was no second try. You flew all the way back.",
+   "show": "Planes came in about 3 minutes apart. Miss your landing, and there was no second try. You flew all the way back.",
+   "tag": "ONE CHANCE TO LAND",
+   "set": "b",
+   "env": "overcast",
+   "fog": 2.6,
+   "code": "[['p1',0],['p2',1],['p3',2],['p4',3]].forEach(([k,i])=>{const p=A[k];p.visible=true;p.userData.spin(t);if(i===0){const x=-420+u*520;p.position.set(x,Math.max(4.1,30-u*44),0);p.rotation.set(0,0,-0.03);}else p.position.set(-900-i*420+u*300,100+i*50,0)});",
+   "shot": {
+    "t": "track",
+    "at": "p1",
+    "off": [
+     34,
+     7,
+     38
+    ],
+    "az": [
+     -6,
+     12
+    ],
+    "lookOff": [
+     3,
+     3,
+     0
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "Then an American pilot, Gail Halvorsen, met some children at the airport fence. He promised them candy, and said he'd wiggle his wings.",
+   "tag": "GAIL HALVORSEN",
+   "env": "golden",
+   "fog": 2.6,
+   "code": "SETS.b.userData.st({t,cheer:false});A.p1.visible=true;A.p1.userData.spin(t);A.p1.position.set(330-24+u*38,30,268);A.p1.rotation.set(Math.sin(t*3.4)*0.3,0,0);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      317,
+      3.4,
+      313
+     ],
+     [
+      323,
+      3.0,
+      311.5
+     ]
+    ],
+    "l": [
+     [
+      326,
+      9,
+      290
+     ],
+     [
+      332,
+      11,
+      286
+     ]
+    ],
+    "fov": 66
+   }
+  },
+  {
+   "say": "He dropped it on parachutes made from handkerchiefs. Soon other crews joined in, and it rained candy by the ton.",
+   "tag": "OPERATION LITTLE VITTLES",
+   "env": "day",
+   "fog": 2.6,
+   "code": "SETS.b.userData.st({t,cheer:true,candy:0.62+u*0.5});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      344,
+      2.4,
+      315
+     ],
+     [
+      339,
+      2.0,
+      314
+     ]
+    ],
+    "l": [
+     [
+      330,
+      10,
+      294
+     ],
+     [
+      330,
+      7,
+      296
+     ]
+    ],
+    "fov": 60
+   }
+  },
+  {
+   "say": "Then came Easter. In one day, they made nearly fourteen hundred flights, and delivered almost thirteen thousand tons.",
+   "show": "Then came Easter. In one day, they made nearly 1,400 flights, and delivered almost 13,000 tons.",
+   "stat": {
+    "big": "1,383 FLIGHTS",
+    "sub": "IN A SINGLE DAY, 1949"
+   },
+   "env": "dawn",
+   "fog": 3,
+   "code": "[['p1',0],['p2',1],['p3',2],['p4',3]].forEach(([k,i])=>{const p=A[k];p.visible=true;p.userData.spin(t);const x=-230-i*80+u*200;p.position.set(x,Math.max(4.1,60-(x+700)*0.1),0);p.rotation.set(0,0,-0.04)});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -20,
+      20,
+      62
+     ],
+     [
+      30,
+      26,
+      58
+     ]
+    ],
+    "l": [
+     [
+      -210,
+      24,
+      0
+     ],
+     [
+      -120,
+      20,
+      0
+     ]
+    ],
+    "fov": 54
+   }
+  },
+  {
+   "say": "Less than a month later, the Soviets lifted the blockade.",
+   "tag": "MAY 12, 1949",
+   "set": "m",
+   "env": "studio",
+   "code": "SETS.m.userData.st({t,cut:1-Math.min(1,u*1.5),cor:1});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      26,
+      150,
+      110
+     ],
+     [
+      30,
+      124,
+      90
+     ]
+    ],
+    "l": [
+     [
+      20,
+      0,
+      2
+     ],
+     [
+      26,
+      0,
+      -2
+     ]
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "say": "The airlift cost a hundred and one lives. But the city survived, because the planes never stopped coming.",
+   "show": "The airlift cost 101 lives. But the city survived, because the planes never stopped coming.",
+   "set": "b",
+   "env": "golden",
+   "fog": 3,
+   "code": "[['p1',0],['p2',1],['p3',2],['p4',3]].forEach(([k,i])=>{const p=A[k];p.visible=true;p.userData.spin(t);const x=-1030-i*95+u*270;p.position.set(x,90+(-x-420)*0.13-20+i*2,i%2?16:0);p.rotation.set(0,0,-0.05)});",
+   "shot": {
+    "t": "track",
+    "at": "p1",
+    "off": [
+     44,
+     15,
+     42
+    ],
+    "az": [
+     -14,
+     0
+    ],
+    "lookOff": [
+     1,
+     0,
+     0
+    ],
+    "fov": 50
+   }
+  }
+ ]
+}

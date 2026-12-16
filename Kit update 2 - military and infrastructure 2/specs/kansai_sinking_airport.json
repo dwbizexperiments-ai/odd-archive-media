@@ -1,0 +1,448 @@
+{
+ "slug": "kansai_sinking_airport",
+ "title": {
+  "top": "CONCRETE PLANET",
+  "big": "The Sinking Airport"
+ },
+ "sets": {
+  "a": [
+   "islandAirport",
+   {
+    "env": "day"
+   }
+  ],
+  "c": [
+   "islandAirport",
+   {
+    "cut": true,
+    "env": "day"
+   }
+  ],
+  "j": [
+   "jackHall",
+   {
+    "env": "studio"
+   }
+  ]
+ },
+ "actors": {
+  "p": {
+   "make": "K.veh.airliner('wide',{tail:0xc8352a,stripe:0xc8352a})",
+   "set": "a",
+   "hide": true
+  }
+ },
+ "beats": [
+  {
+   "say": "The island under this airport has sunk more than forty feet. Yet planes still land here every day. How?",
+   "show": "The island under this airport has sunk more than 40 feet. Yet planes still land here every day. How?",
+   "set": "a",
+   "env": "golden",
+   "fog": 4,
+   "code": "A.p.visible=true;A.p.position.set(-1900+u*900,150-u*95,230);A.p.rotation.set(0,0,-0.03);A.p.userData.setGear(1);K.near(3);",
+   "shot": {
+    "t": "track",
+    "at": "p",
+    "off": [
+     -92,
+     40,
+     92
+    ],
+    "az": [
+     0,
+     -14
+    ],
+    "lookOff": [
+     14,
+     -12,
+     -14
+    ],
+    "fov": 56
+   }
+  },
+  {
+   "say": "Osaka needed a new airport, but its old one was boxed in by the city. So Japan built an island, out in the bay.",
+   "tag": "OSAKA BAY, JAPAN",
+   "env": "day",
+   "fog": 5,
+   "code": "K.near(40);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -3100,
+      900,
+      2300
+     ],
+     [
+      -2300,
+      1150,
+      2500
+     ]
+    ],
+    "l": [
+     [
+      0,
+      0,
+      -500
+     ],
+     [
+      200,
+      0,
+      -900
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "The problem was underneath. Below about sixty feet of water lay another sixty feet of soft, wet clay.",
+   "show": "The problem was underneath. Below about 60 feet of water lay another 60 feet of soft, wet clay.",
+   "tag": "SOFT CLAY",
+   "set": "c",
+   "env": "day",
+   "fog": 4,
+   "code": "SETS.c.userData.st({t,sink:0,drains:false});",
+   "pins": [
+    {
+     "text": "SOFT CLAY",
+     "at": [
+      -40,
+      -30,
+      422,
+      1
+     ]
+    }
+   ],
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      60,
+      44,
+      620
+     ],
+     [
+      10,
+      30,
+      585
+     ]
+    ],
+    "l": [
+     [
+      0,
+      -8,
+      420
+     ],
+     [
+      -10,
+      -10,
+      420
+     ]
+    ],
+    "fov": 46
+   }
+  },
+  {
+   "say": "Pile an island on that, and it squeezes like a sponge. So engineers sank a million sand drains, to let the water out.",
+   "show": "Pile an island on that, and it squeezes like a sponge. So engineers sank 1 million sand drains, to let the water out.",
+   "stat": {
+    "big": "1 MILLION",
+    "sub": "SAND DRAINS"
+   },
+   "env": "day",
+   "fog": 4,
+   "code": "SETS.c.userData.st({t,sink:0.35*u,drains:true,dk:Math.min(1,u*3),drops:u>0.4});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -20,
+      26,
+      520
+     ],
+     [
+      10,
+      14,
+      505
+     ]
+    ],
+    "l": [
+     [
+      -10,
+      -14,
+      420
+     ],
+     [
+      10,
+      -15,
+      420
+     ]
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "say": "They expected it to sink. But it sank far more than the early estimates.",
+   "tag": "SINKING",
+   "env": "overcast",
+   "fog": 4,
+   "code": "SETS.c.userData.st({t,sink:0.35+0.65*u,drains:true,drops:true});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -90,
+      34,
+      570
+     ],
+     [
+      -50,
+      24,
+      545
+     ]
+    ],
+    "l": [
+     [
+      -40,
+      -8,
+      420
+     ],
+     [
+      -30,
+      -10,
+      420
+     ]
+    ],
+    "fov": 48
+   }
+  },
+  {
+   "say": "And here's the real danger. It doesn't sink evenly. A terminal a mile long could twist and crack.",
+   "stat": {
+    "big": "1 MILE",
+    "sub": "TERMINAL LENGTH"
+   },
+   "set": "a",
+   "env": "day",
+   "fog": 5,
+   "code": "K.near(4);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -1150,
+      170,
+      260
+     ],
+     [
+      -760,
+      120,
+      150
+     ]
+    ],
+    "l": [
+     [
+      -300,
+      30,
+      -320
+     ],
+     [
+      0,
+      24,
+      -330
+     ]
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "say": "So the terminal stands on about nine hundred columns. And every one of them can be jacked up.",
+   "show": "So the terminal stands on about 900 columns. And every one of them can be jacked up.",
+   "tag": "900 COLUMNS",
+   "set": "j",
+   "env": "studio",
+   "code": "SETS.j.userData.st({t,lift:i=>0.3+0.3*Math.sin(t*1.4+i),plates:i=>3});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -27,
+      3.8,
+      33
+     ],
+     [
+      -20,
+      3.5,
+      31
+     ]
+    ],
+    "l": [
+     [
+      -8,
+      4.2,
+      14
+     ],
+     [
+      -1,
+      4.2,
+      8
+     ]
+    ],
+    "fov": 60
+   }
+  },
+  {
+   "say": "Crews lift a column, slide in a steel plate, and set it back down. Bit by bit, they keep the building level.",
+   "tag": "LIFT, SLIDE, LOWER",
+   "env": "studio",
+   "code": "SETS.j.userData.st({t,lift:i=>i===2?Math.min(1,u*4)*(u>0.75?1-(u-0.75)*2.4:1):0.1,plates:i=>i===2?3+Math.max(0,Math.min(1,(u-0.3)*3)):3});",
+   "pins": [
+    {
+     "text": "STEEL PLATE",
+     "at": [
+      -8.8,
+      1.35,
+      19.2,
+      1
+     ]
+    }
+   ],
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -2.0,
+      3.1,
+      29
+     ],
+     [
+      -4.2,
+      2.7,
+      27.5
+     ]
+    ],
+    "l": [
+     [
+      -8.6,
+      2.2,
+      18
+     ],
+     [
+      -8.7,
+      1.9,
+      18
+     ]
+    ],
+    "fov": 46
+   }
+  },
+  {
+   "say": "Four months after it opened, the Kobe earthquake hit, about twelve miles away. Not even the windows broke.",
+   "show": "Four months after it opened, the Kobe earthquake hit, about 12 miles away. Not even the windows broke.",
+   "tag": "JANUARY 1995",
+   "set": "a",
+   "env": "dawn",
+   "fog": 4,
+   "code": "const g=SETS.a;g.position.set(Math.sin(t*31)*1.6*(1-u),Math.sin(t*37)*1.1*(1-u),0);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -240,
+      70,
+      -60
+     ],
+     [
+      -140,
+      60,
+      -90
+     ]
+    ],
+    "l": [
+     [
+      -60,
+      24,
+      -330
+     ],
+     [
+      20,
+      24,
+      -330
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "Then a typhoon in twenty eighteen flooded the runway. So they built the seawall higher.",
+   "show": "Then a typhoon in 2018 flooded the runway. So they built the seawall higher.",
+   "tag": "TYPHOON JEBI, 2018",
+   "env": "overcast",
+   "fog": 3.2,
+   "code": "SETS.a.position.set(0,0,0);SETS.a.userData.st({t,amp:6.5,sink:0.1});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -900,
+      46,
+      700
+     ],
+     [
+      -700,
+      60,
+      650
+     ]
+    ],
+    "l": [
+     [
+      -560,
+      14,
+      300
+     ],
+     [
+      -420,
+      14,
+      240
+     ]
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "say": "The island is still sinking, a couple of inches every year. And the airport stays open, because it was built to be lifted.",
+   "env": "golden",
+   "fog": 5,
+   "code": "A.p.visible=true;A.p.position.set(-1500+u*900,96-u*70,230);A.p.rotation.set(0,0,-0.02);A.p.userData.setGear(1);K.near(12);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -2700,
+      700,
+      1500
+     ],
+     [
+      -1650,
+      230,
+      560
+     ]
+    ],
+    "l": [
+     [
+      -300,
+      0,
+      -200
+     ],
+     [
+      -1000,
+      70,
+      60
+     ]
+    ],
+    "fov": 52
+   }
+  }
+ ]
+}

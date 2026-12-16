@@ -1,0 +1,432 @@
+{
+ "slug": "maeslant_storm_barrier",
+ "title": {
+  "top": "CONCRETE PLANET",
+  "big": "A Door for the Sea"
+ },
+ "sets": {
+  "b": [
+   "barrier",
+   {
+    "env": "day"
+   }
+  ],
+  "f": [
+   "flood",
+   {
+    "env": "storm"
+   }
+  ]
+ },
+ "actors": {},
+ "beats": [
+  {
+   "say": "Each half of this door is nearly seven hundred feet long. And a computer decides when to shut it. Why?",
+   "show": "Each half of this door is nearly 700 feet long. And a computer decides when to shut it. Why?",
+   "set": "b",
+   "env": "golden",
+   "fog": 3,
+   "code": "SETS.b.userData.st({t,close:0.62+u*0.3,ships:false});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -420,
+      60,
+      60
+     ],
+     [
+      -560,
+      170,
+      130
+     ]
+    ],
+    "l": [
+     [
+      -200,
+      10,
+      -20
+     ],
+     [
+      -120,
+      0,
+      0
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "In nineteen fifty-three, a North Sea storm broke the Dutch dikes in the night, killing more than eighteen hundred people.",
+   "show": "In 1953, a North Sea storm broke the Dutch dikes in the night, killing more than 1,800 people.",
+   "tag": "1953 FLOOD",
+   "set": "f",
+   "env": "overcast",
+   "fog": 1.4,
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -70,
+      22,
+      90
+     ],
+     [
+      -30,
+      30,
+      104
+     ]
+    ],
+    "l": [
+     [
+      0,
+      6,
+      -60
+     ],
+     [
+      10,
+      6,
+      -60
+     ]
+    ],
+    "fov": 48
+   }
+  },
+  {
+   "say": "So the Dutch sealed off much of their coast. But they couldn't seal this channel. It leads to Rotterdam, one of the world's busiest ports.",
+   "tag": "ROTTERDAM",
+   "set": "b",
+   "env": "day",
+   "fog": 3.5,
+   "code": "SETS.b.userData.st({t});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -420,
+      200,
+      260
+     ],
+     [
+      60,
+      210,
+      330
+     ]
+    ],
+    "l": [
+     [
+      500,
+      0,
+      -60
+     ],
+     [
+      900,
+      0,
+      -120
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "Their answer was a door that hides on land. Two hollow steel walls, each parked in its own dock.",
+   "tag": "PARKED ON SHORE",
+   "env": "day",
+   "fog": 3,
+   "code": "SETS.b.userData.st({t});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -420,
+      160,
+      -60
+     ],
+     [
+      -330,
+      190,
+      -20
+     ]
+    ],
+    "l": [
+     [
+      -170,
+      8,
+      -290
+     ],
+     [
+      -120,
+      8,
+      -290
+     ]
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "say": "Behind each wall, steel arms almost eight hundred feet long lead back to a single joint.",
+   "show": "Behind each wall, steel arms almost 800 feet long lead back to a single joint.",
+   "env": "golden",
+   "fog": 3,
+   "stat": {
+    "big": "778 FT",
+    "sub": "LENGTH OF EACH ARM"
+   },
+   "code": "SETS.b.userData.st({t});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      40,
+      60,
+      -60
+     ],
+     [
+      70,
+      90,
+      -40
+     ]
+    ],
+    "l": [
+     [
+      -70,
+      8,
+      -260
+     ],
+     [
+      -80,
+      8,
+      -270
+     ]
+    ],
+    "fov": 54
+   }
+  },
+  {
+   "say": "That joint is a steel ball, thirty-three feet wide, weighing six hundred eighty metric tons.",
+   "show": "That joint is a steel ball, 33 feet wide, weighing 680 metric tons.",
+   "env": "day",
+   "fog": 3,
+   "tag": "THE BALL JOINT",
+   "pins": [
+    {
+     "text": "33 FT WIDE",
+     "at": [
+      0,
+      15,
+      -215,
+      1
+     ]
+    }
+   ],
+   "code": "SETS.b.userData.st({t,close:0.1+u*0.1});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -58,
+      30,
+      -168
+     ],
+     [
+      -44,
+      22,
+      -180
+     ]
+    ],
+    "l": [
+     [
+      0,
+      7,
+      -215
+     ],
+     [
+      0,
+      6,
+      -215
+     ]
+    ],
+    "fov": 44
+   }
+  },
+  {
+   "say": "When a surge of about ten feet is forecast, the computer takes over, while a crew stands by.",
+   "show": "When a surge of about 10 feet is forecast, the computer takes over, while a crew stands by.",
+   "env": "overcast",
+   "fog": 2.4,
+   "stat": {
+    "big": "10 FT",
+    "sub": "SURGE THAT SHUTS THE DOOR"
+   },
+   "code": "SETS.b.userData.st({t,amp:4,surge:u*0.6,ships:false});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -70,
+      34,
+      -120
+     ],
+     [
+      -40,
+      30,
+      -150
+     ]
+    ],
+    "l": [
+     [
+      70,
+      40,
+      -262
+     ],
+     [
+      70,
+      36,
+      -262
+     ]
+    ],
+    "fov": 56
+   }
+  },
+  {
+   "say": "The walls float up, and swing out into the channel, until they meet in the middle.",
+   "tag": "FLOAT AND SWING",
+   "env": "overcast",
+   "fog": 2.6,
+   "code": "SETS.b.userData.st({t,amp:2.6,surge:0.6,close:Math.min(1,0.22+u*0.9),ships:false});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -560,
+      400,
+      0
+     ],
+     [
+      -470,
+      300,
+      0
+     ]
+    ],
+    "l": [
+     [
+      -110,
+      0,
+      0
+     ],
+     [
+      -100,
+      0,
+      0
+     ]
+    ],
+    "fov": 64
+   }
+  },
+  {
+   "say": "Then water pours into them, and they sink to the bottom. The sea is locked out.",
+   "tag": "SINK AND SEAL",
+   "env": "overcast",
+   "fog": 2.4,
+   "code": "SETS.b.userData.st({t,amp:3,surge:0.9,close:1,sink:Math.min(1,u*1.4),ships:false});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -330,
+      34,
+      90
+     ],
+     [
+      -370,
+      60,
+      120
+     ]
+    ],
+    "l": [
+     [
+      -190,
+      4,
+      0
+     ],
+     [
+      -160,
+      4,
+      -10
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "For decades, that storm never came. Then, in December twenty twenty-three, the sea finally hit the mark.",
+   "show": "For decades, that storm never came. Then, in December 2023, the sea finally hit the mark.",
+   "tag": "DECEMBER 2023",
+   "env": "overcast",
+   "fog": 2.4,
+   "code": "SETS.b.userData.st({t,amp:4,surge:0.5+u*0.5,close:0.42+u*0.45,ships:false});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -620,
+      110,
+      -40
+     ],
+     [
+      -540,
+      90,
+      0
+     ]
+    ],
+    "l": [
+     [
+      -120,
+      40,
+      0
+     ],
+     [
+      -130,
+      36,
+      0
+     ]
+    ],
+    "fov": 56
+   }
+  },
+  {
+   "say": "And the door to the sea closed, all by itself.",
+   "env": "golden",
+   "fog": 3,
+   "code": "SETS.b.userData.st({t,amp:1.6,surge:0.7,close:Math.min(1,0.7+u*0.4),sink:Math.max(0,u*3-2),ships:false});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -600,
+      210,
+      160
+     ],
+     [
+      -420,
+      60,
+      60
+     ]
+    ],
+    "l": [
+     [
+      -120,
+      0,
+      0
+     ],
+     [
+      -200,
+      10,
+      -20
+     ]
+    ],
+    "fov": 50
+   }
+  }
+ ]
+}

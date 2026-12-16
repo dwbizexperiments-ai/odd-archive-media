@@ -1,0 +1,458 @@
+{
+ "slug": "dazzle_camouflage",
+ "title": {
+  "top": "FIELD ARCHIVE",
+  "big": "Ships in Stripes"
+ },
+ "sets": {
+  "o": [
+   "ocean",
+   {
+    "env": "day",
+    "coast": false,
+    "ships": 0,
+    "amp": 1.4
+   }
+  ],
+  "s": [
+   "dazzleStudio",
+   {
+    "env": "studio"
+   }
+  ]
+ },
+ "actors": {
+  "d": {
+   "make": "K.veh.dazzleShip(3)",
+   "set": "o",
+   "hide": true
+  },
+  "e": {
+   "make": "K.veh.dazzleShip(8,[0xf2f2ee,0x1a1a1e,0x3a8a6a,0xd8b46a])",
+   "set": "o",
+   "hide": true
+  },
+  "f": {
+   "make": "K.veh.dazzleShip(13,[0xe8eef0,0x22262c,0xa83a5a,0x7fb0c8])",
+   "set": "o",
+   "hide": true
+  },
+  "pl": {
+   "make": "K.veh.dazzleShip(1,null,true)",
+   "set": "o",
+   "hide": true
+  },
+  "u": {
+   "make": "K.veh.uboat()",
+   "set": "o",
+   "hide": true
+  },
+  "k": {
+   "make": "K.smoke(46,0x4a4e54,9)",
+   "set": "o",
+   "hide": true
+  },
+  "pe": {
+   "make": "K.periscope()",
+   "set": "o",
+   "hide": true
+  }
+ },
+ "beats": [
+  {
+   "say": "In World War One, thousands of ships were painted like this. Not to hide them, but to save them. How?",
+   "set": "o",
+   "env": "day",
+   "fog": 3,
+   "code": "A.d.visible=true;A.d.position.set(-20+u*34,Math.sin(t*0.9)*0.5,0);A.d.rotation.set(Math.sin(t*0.7)*0.02,0,0);A.d.userData.sync&&A.d.userData.sync();A.k.visible=true;A.k.userData.update(t,A.d.localToWorld(A.d.userData.funnel.clone()),[-1.4,0.5,0.1],0.22,1);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      72,
+      12,
+      96
+     ],
+     [
+      96,
+      24,
+      128
+     ]
+    ],
+    "l": [
+     [
+      10,
+      11,
+      0
+     ],
+     [
+      8,
+      12,
+      0
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "In nineteen seventeen, German submarines were sinking about twenty-three British ships every week.",
+   "show": "In 1917, German submarines were sinking about 23 British ships every week.",
+   "stat": {
+    "big": "23 A WEEK",
+    "sub": "BRITISH SHIPS LOST, 1917"
+   },
+   "env": "overcast",
+   "fog": 2.4,
+   "code": "A.u.visible=true;A.u.position.set(-10+u*16,-0.9+Math.sin(t)*0.3,0);A.u.rotation.set(0,0,0);A.pl.visible=true;A.pl.position.set(120,Math.sin(t*0.9)*0.5,-300);A.pl.rotation.set(Math.sin(t*0.7)*0.02,0.3,0);A.pl.userData.sync&&A.pl.userData.sync();",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      34,
+      12,
+      44
+     ],
+     [
+      42,
+      9,
+      52
+     ]
+    ],
+    "l": [
+     [
+      4,
+      9,
+      0
+     ],
+     [
+      10,
+      9,
+      0
+     ]
+    ],
+    "fov": 54
+   }
+  },
+  {
+   "say": "You can't hide a ship at sea. So a British artist, Norman Wilkinson, had a strange idea: hide where it's going.",
+   "tag": "NORMAN WILKINSON",
+   "set": "s",
+   "env": "studio",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -2.4,
+      2.0,
+      2.6
+     ],
+     [
+      -2.9,
+      1.8,
+      1.5
+     ]
+    ],
+    "l": [
+     [
+      -4.4,
+      1.35,
+      -2.2
+     ],
+     [
+      -4.6,
+      1.3,
+      -2.3
+     ]
+    ],
+    "fov": 58
+   }
+  },
+  {
+   "say": "Because a torpedo takes time to arrive. A U-boat captain had to aim at where the ship would be.",
+   "tag": "THROUGH THE PERISCOPE",
+   "set": "o",
+   "env": "overcast",
+   "fog": 3,
+   "code": "A.pe.visible=true;A.pl.visible=true;A.pl.position.set(-40+u*40,Math.sin(t*0.9)*0.5,-260);A.pl.rotation.set(Math.sin(t*0.7)*0.02,0,0);A.pl.userData.sync&&A.pl.userData.sync();A.k.visible=true;A.k.userData.update(t,A.pl.localToWorld(A.pl.userData.funnel.clone()),[-1.4,0.5,0.1],0.22,1);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      0,
+      5,
+      10
+     ],
+     [
+      0,
+      5,
+      10
+     ]
+    ],
+    "l": [
+     [
+      -18,
+      9,
+      -190
+     ],
+     [
+      -6,
+      9,
+      -190
+     ]
+    ],
+    "fov": 46
+   }
+  },
+  {
+   "say": "He often had less than thirty seconds to judge its speed and its course. Guess wrong, and the torpedo misses.",
+   "show": "He often had less than 30 seconds to judge its speed and its course. Guess wrong, and the torpedo misses.",
+   "stat": {
+    "big": "30 SECONDS",
+    "sub": "TO AIM"
+   },
+   "env": "overcast",
+   "fog": 3,
+   "code": "A.u.visible=true;A.u.position.set(-16,-1.5+Math.sin(t)*0.2,40);A.u.rotation.set(0,1.2,0);A.pl.visible=true;A.pl.position.set(-50+u*46,Math.sin(t*0.9)*0.5,-170);A.pl.rotation.set(Math.sin(t*0.7)*0.02,0.25,0);A.pl.userData.sync&&A.pl.userData.sync();A.k.visible=true;A.k.userData.update(t,A.pl.localToWorld(A.pl.userData.funnel.clone()),[-1.4,0.5,0.1],0.22,1);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -34,
+      20,
+      104
+     ],
+     [
+      -26,
+      17,
+      96
+     ]
+    ],
+    "l": [
+     [
+      0,
+      20,
+      -30
+     ],
+     [
+      0,
+      18,
+      -40
+     ]
+    ],
+    "fov": 52
+   }
+  },
+  {
+   "say": "Dazzle was built to make him guess wrong. Where's the bow? Is it turning? Is it even one ship?",
+   "tag": "DAZZLE",
+   "env": "overcast",
+   "fog": 3,
+   "code": "A.pe.visible=true;A.d.visible=true;A.d.position.set(-10+u*16,Math.sin(t*0.9)*0.5,-235);A.d.rotation.set(Math.sin(t*0.7)*0.02,2.7,0);A.d.userData.sync&&A.d.userData.sync();A.e.visible=true;A.e.position.set(54+u*10,Math.sin(t*0.9)*0.5,-330);A.e.rotation.set(Math.sin(t*0.7)*0.02,0.5,0);A.e.userData.sync&&A.e.userData.sync();A.k.visible=true;A.k.userData.update(t,A.d.localToWorld(A.d.userData.funnel.clone()),[-1.4,0.5,0.1],0.22,1);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      0,
+      5,
+      10
+     ],
+     [
+      0,
+      5,
+      10
+     ]
+    ],
+    "l": [
+     [
+      4,
+      9,
+      -190
+     ],
+     [
+      10,
+      9,
+      -190
+     ]
+    ],
+    "fov": 46
+   }
+  },
+  {
+   "say": "His team painted small wooden models, then studied them through a periscope, in a studio.",
+   "tag": "TESTED ON MODELS",
+   "set": "s",
+   "env": "studio",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      1.5,
+      1.95,
+      2.7
+     ],
+     [
+      0.9,
+      1.7,
+      2.2
+     ]
+    ],
+    "l": [
+     [
+      0,
+      1.3,
+      0.3
+     ],
+     [
+      0,
+      1.25,
+      0.4
+     ]
+    ],
+    "fov": 46
+   }
+  },
+  {
+   "say": "King George the Fifth tried it. He said the ship was heading south by west. It was really heading east-southeast.",
+   "show": "King George V tried it. He said the ship was heading south by west. It was really heading east-southeast.",
+   "tag": "KING GEORGE V",
+   "env": "studio",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -3.6,
+      2.0,
+      4.9
+     ],
+     [
+      -3.1,
+      1.9,
+      4.6
+     ]
+    ],
+    "l": [
+     [
+      0.0,
+      1.45,
+      2.35
+     ],
+     [
+      0.0,
+      1.45,
+      2.3
+     ]
+    ],
+    "fov": 62
+   }
+  },
+  {
+   "say": "By the end of the war, more than four thousand British merchant ships wore dazzle, each with its own pattern.",
+   "show": "By the end of the war, more than 4,000 British merchant ships wore dazzle, each with its own pattern.",
+   "stat": {
+    "big": "4,000+ SHIPS",
+    "sub": "NO TWO THE SAME"
+   },
+   "set": "o",
+   "env": "golden",
+   "fog": 3,
+   "code": "A.d.visible=true;A.d.position.set(-30+u*20,Math.sin(t*0.9)*0.5,10);A.d.rotation.set(Math.sin(t*0.7)*0.02,0.1,0);A.d.userData.sync&&A.d.userData.sync();A.e.visible=true;A.e.position.set(40+u*20,Math.sin(t*0.9)*0.5,-90);A.e.rotation.set(Math.sin(t*0.7)*0.02,0.1,0);A.e.userData.sync&&A.e.userData.sync();A.f.visible=true;A.f.position.set(-60+u*20,Math.sin(t*0.9)*0.5,-190);A.f.rotation.set(Math.sin(t*0.7)*0.02,0.1,0);A.f.userData.sync&&A.f.userData.sync();",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      110,
+      60,
+      190
+     ],
+     [
+      130,
+      66,
+      170
+     ]
+    ],
+    "l": [
+     [
+      0,
+      14,
+      -70
+     ],
+     [
+      6,
+      14,
+      -70
+     ]
+    ],
+    "fov": 54
+   }
+  },
+  {
+   "say": "But did it work? The navy's own study couldn't prove it. Dazzled ships were hit about as often as plain ones.",
+   "tag": "DID IT WORK?",
+   "env": "overcast",
+   "fog": 3,
+   "code": "A.d.visible=true;A.d.position.set(-20+u*14,Math.sin(t*0.9)*0.5,0);A.d.rotation.set(Math.sin(t*0.7)*0.02,0,0);A.d.userData.sync&&A.d.userData.sync();A.pl.visible=true;A.pl.position.set(-10+u*14,Math.sin(t*0.9)*0.5,-70);A.pl.rotation.set(Math.sin(t*0.7)*0.02,0,0);A.pl.userData.sync&&A.pl.userData.sync();",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      70,
+      26,
+      130
+     ],
+     [
+      50,
+      24,
+      140
+     ]
+    ],
+    "l": [
+     [
+      0,
+      16,
+      -30
+     ],
+     [
+      0,
+      16,
+      -30
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "Crews loved it, though, and insurers even cut their rates. The strangest paint job in history fooled a king. The submarines? Nobody's sure.",
+   "env": "day",
+   "fog": 3,
+   "code": "A.d.visible=true;A.d.position.set(-60+u*40,Math.sin(t*0.9)*0.5,0);A.d.rotation.set(Math.sin(t*0.7)*0.02,0,0);A.d.userData.sync&&A.d.userData.sync();A.k.visible=true;A.k.userData.update(t,A.d.localToWorld(A.d.userData.funnel.clone()),[-1.4,0.5,0.1],0.22,1);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      120,
+      36,
+      150
+     ],
+     [
+      60,
+      10,
+      74
+     ]
+    ],
+    "l": [
+     [
+      -30,
+      12,
+      0
+     ],
+     [
+      14,
+      9,
+      0
+     ]
+    ],
+    "fov": 50
+   }
+  }
+ ]
+}

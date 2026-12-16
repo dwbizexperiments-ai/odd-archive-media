@@ -1,0 +1,457 @@
+{
+ "slug": "how_icebreakers_work",
+ "title": {
+  "top": "HOW IT MOVES",
+  "big": "How Icebreakers Work"
+ },
+ "sets": {
+  "ice": [
+   "ice",
+   {
+    "env": "arctic"
+   }
+  ],
+  "cut": [
+   "ice",
+   {
+    "cut": true,
+    "env": "arctic"
+   }
+  ]
+ },
+ "actors": {
+  "s": {
+   "make": "K.veh.icebreaker()",
+   "set": "*",
+   "spin": false
+  },
+  "n": {
+   "make": "K.veh.ship('container',{seed:4,wake:false})",
+   "set": "ice",
+   "hide": true
+  }
+ },
+ "beats": [
+  {
+   "say": "To break the thickest ice, this ship doesn't smash through it. It climbs on top. Why?",
+   "set": "ice",
+   "env": "arctic",
+   "fog": 2,
+   "code": "A.s.userData.spin&&A.s.userData.spin(t);K.B2.ride(A.s,SETS.ice,-10+u*16,0.5+0.5*Math.sin(u*3),t,{});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      95,
+      9,
+      58
+     ],
+     [
+      120,
+      24,
+      92
+     ]
+    ],
+    "l": [
+     [
+      -10,
+      12,
+      0
+     ],
+     [
+      -40,
+      13,
+      0
+     ]
+    ],
+    "fov": 48
+   }
+  },
+  {
+   "say": "A normal ship has a sharp bow, built to slice through water. In thick ice, that's the wrong shape.",
+   "tag": "NORMAL SHIP",
+   "env": "overcast",
+   "fog": 2,
+   "hide": [
+    "s"
+   ],
+   "code": "A.n.visible=true;A.n.position.set(-160+Math.min(1,u*3)*4,0,0);SETS.ice.userData.st({t,x:-9});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      110,
+      30,
+      150
+     ],
+     [
+      80,
+      36,
+      190
+     ]
+    ],
+    "l": [
+     [
+      -50,
+      18,
+      0
+     ],
+     [
+      -70,
+      18,
+      0
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "An icebreaker's bow is rounded and sloped, like the bowl of a spoon. So instead of stopping, it slides up.",
+   "tag": "SPOON-SHAPED BOW",
+   "set": "cut",
+   "env": "arctic",
+   "fog": 3,
+   "code": "A.s.userData.spin&&A.s.userData.spin(t);K.B2.ride(A.s,SETS.cut,-6+u*14,u,t,{});",
+   "pins": [
+    {
+     "text": "SLOPED BOW",
+     "at": [
+      8,
+      2,
+      10,
+      1
+     ]
+    }
+   ],
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      30,
+      7,
+      185
+     ],
+     [
+      26,
+      9,
+      160
+     ]
+    ],
+    "l": [
+     [
+      -16,
+      7,
+      0
+     ],
+     [
+      -6,
+      7,
+      0
+     ]
+    ],
+    "fov": 44
+   }
+  },
+  {
+   "say": "Now thousands of tons of ship are pressing down on the ice, until it snaps.",
+   "tag": "WEIGHT BREAKS IT",
+   "env": "arctic",
+   "fog": 3,
+   "code": "A.s.userData.spin&&A.s.userData.spin(t);K.B2.ride(A.s,SETS.cut,8+Math.max(0,u-0.5)*36,u<0.5?1:1-(u-0.5)*2,t,{});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      34,
+      9,
+      150
+     ],
+     [
+      40,
+      10,
+      128
+     ]
+    ],
+    "l": [
+     [
+      -2,
+      7,
+      0
+     ],
+     [
+      12,
+      7,
+      0
+     ]
+    ],
+    "fov": 46
+   }
+  },
+  {
+   "say": "Russia's Arktika displaces more than thirty thousand tons, and two nuclear reactors power its propellers.",
+   "show": "Russia's Arktika displaces more than 30,000 tons, and 2 nuclear reactors power its propellers.",
+   "set": "ice",
+   "env": "arctic",
+   "fog": 2,
+   "stat": {
+    "big": "30,000+ TONS",
+    "sub": "ARKTIKA, RUSSIA"
+   },
+   "code": "A.s.userData.spin&&A.s.userData.spin(t);K.B2.ride(A.s,SETS.ice,40+u*26,0.25,t,{});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      30,
+      70,
+      220
+     ],
+     [
+      80,
+      50,
+      200
+     ]
+    ],
+    "l": [
+     [
+      -40,
+      32,
+      0
+     ],
+     [
+      -10,
+      32,
+      0
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "It's designed to push through ice about nine feet thick, without stopping.",
+   "show": "It's designed to push through ice about 9 feet thick, without stopping.",
+   "env": "arctic",
+   "fog": 2,
+   "stat": {
+    "big": "9 FT",
+    "sub": "ICE THICKNESS"
+   },
+   "code": "A.s.userData.spin&&A.s.userData.spin(t);K.B2.ride(A.s,SETS.ice,80+u*34,0.3,t,{});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      190,
+      12,
+      40
+     ],
+     [
+      186,
+      30,
+      66
+     ]
+    ],
+    "l": [
+     [
+      40,
+      25,
+      0
+     ],
+     [
+      46,
+      27,
+      0
+     ]
+    ],
+    "fov": 54
+   }
+  },
+  {
+   "say": "When the ice is even thicker, icebreakers back up, and ram it again and again.",
+   "tag": "BACK AND RAM",
+   "env": "overcast",
+   "fog": 2,
+   "code": "const q=u<0.45?-Math.sin(u/0.45*Math.PI/2)*46:-46+46*Math.pow((u-0.45)/0.55,2)*1.25;A.s.userData.spin(t*(u<0.45?-1:1.6));K.B2.ride(A.s,SETS.ice,60+q,Math.max(0,(u-0.85)*6),t,{});SETS.ice.userData.st({t,x:64+Math.max(0,u-0.9)*60});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      120,
+      70,
+      130
+     ],
+     [
+      110,
+      62,
+      120
+     ]
+    ],
+    "l": [
+     [
+      -6,
+      8,
+      0
+     ],
+     [
+      26,
+      8,
+      0
+     ]
+    ],
+    "fov": 50
+   }
+  },
+  {
+   "say": "But breaking the ice is only half the job. Piled-up pieces can slow a ship more than the breaking itself.",
+   "tag": "BROKEN ICE DRAGS",
+   "set": "cut",
+   "env": "arctic",
+   "fog": 3,
+   "code": "A.s.userData.spin&&A.s.userData.spin(t);K.B2.ride(A.s,SETS.cut,20+u*16,0.2,t,{});",
+   "pins": [
+    {
+     "text": "BROKEN ICE",
+     "at": [
+      -14,
+      -5,
+      18,
+      1
+     ]
+    }
+   ],
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -6,
+      -3,
+      190
+     ],
+     [
+      -30,
+      0,
+      165
+     ]
+    ],
+    "l": [
+     [
+      -10,
+      8,
+      0
+     ],
+     [
+      -28,
+      8,
+      0
+     ]
+    ],
+    "fov": 46
+   }
+  },
+  {
+   "say": "So the hull shoves the pieces down and aside. And some ships blow air bubbles along their sides, to make them slippery.",
+   "tag": "AIR BUBBLES",
+   "env": "arctic",
+   "fog": 3,
+   "code": "A.s.userData.spin&&A.s.userData.spin(t);K.B2.ride(A.s,SETS.cut,36+u*16,0.2,t,{bub:1});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -26,
+      -2,
+      135
+     ],
+     [
+      8,
+      0,
+      115
+     ]
+    ],
+    "l": [
+     [
+      -24,
+      5,
+      0
+     ],
+     [
+      4,
+      5,
+      0
+     ]
+    ],
+    "fov": 46
+   }
+  },
+  {
+   "say": "Some can even pump water from side to side, and rock themselves free.",
+   "tag": "ROCKING FREE",
+   "set": "ice",
+   "env": "overcast",
+   "fog": 2,
+   "code": "A.s.userData.spin&&A.s.userData.spin(t);K.B2.ride(A.s,SETS.ice,60,0.3,t,{roll:Math.sin(t*2.4)*0.1});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      170,
+      20,
+      12
+     ],
+     [
+      150,
+      26,
+      30
+     ]
+    ],
+    "l": [
+     [
+      10,
+      16,
+      0
+     ],
+     [
+      10,
+      16,
+      0
+     ]
+    ],
+    "fov": 46
+   }
+  },
+  {
+   "say": "So an icebreaker doesn't win by hitting harder. It wins by climbing up, and sitting down.",
+   "env": "arctic",
+   "fog": 2,
+   "code": "A.s.userData.spin&&A.s.userData.spin(t);K.B2.ride(A.s,SETS.ice,70+u*18,0.4+0.6*u,t,{});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      230,
+      70,
+      170
+     ],
+     [
+      182,
+      12,
+      62
+     ]
+    ],
+    "l": [
+     [
+      20,
+      14,
+      0
+     ],
+     [
+      66,
+      12,
+      0
+     ]
+    ],
+    "fov": 48
+   }
+  }
+ ]
+}

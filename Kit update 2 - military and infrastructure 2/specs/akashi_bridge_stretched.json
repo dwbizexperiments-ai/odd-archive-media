@@ -1,0 +1,458 @@
+{
+ "slug": "akashi_bridge_stretched",
+ "title": {
+  "top": "CONCRETE PLANET",
+  "big": "Stretched by a Quake"
+ },
+ "sets": {
+  "sea": [
+   "strait",
+   {
+    "env": "golden"
+   }
+  ],
+  "cut": [
+   "strait",
+   {
+    "cut": true,
+    "env": "dawn"
+   }
+  ]
+ },
+ "actors": {
+  "heli": {
+   "make": "(()=>{const h=K.veh.helicopter(0xd8402a);h.scale.setScalar(2);return h;})()",
+   "set": "sea",
+   "hide": true
+  },
+  "rope": {
+   "make": "(()=>{const m=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshBasicMaterial({color:0xffe27a}));m.frustumCulled=false;m.userData.noFit=true;return m;})()",
+   "set": "sea",
+   "hide": true
+  },
+  "rain": {
+   "make": "K.rain()",
+   "set": "sea",
+   "hide": true
+  },
+  "f1": {
+   "make": "K.veh.ship('ferry',{seed:3})",
+   "set": "sea",
+   "hide": true
+  },
+  "f2": {
+   "make": "K.veh.ship('ferry',{seed:9})",
+   "set": "sea",
+   "hide": true
+  }
+ },
+ "beats": [
+  {
+   "say": "An earthquake stretched this bridge two and a half feet. And engineers left it that way. Why?",
+   "set": "sea",
+   "env": "golden",
+   "code": "const U=SETS.sea.userData;U.st({t});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -1260,
+      40,
+      360
+     ],
+     [
+      -1560,
+      170,
+      720
+     ]
+    ],
+    "l": [
+     [
+      -960,
+      170,
+      0
+     ],
+     [
+      -800,
+      165,
+      0
+     ]
+    ],
+    "fov": 48
+   },
+   "fog": 3.2
+  },
+  {
+   "say": "This is Japan's Akashi Kaikyo Bridge. In nineteen fifty-five, two ferries sank near here in a storm, killing one hundred sixty-eight people.",
+   "set": "sea",
+   "env": "overcast",
+   "tag": "1955",
+   "show": "This is Japan's Akashi Kaikyo Bridge. In 1955, two ferries sank near here in a storm, killing 168 people.",
+   "code": "A.f1.visible=A.f2.visible=A.rain.visible=true;const U=SETS.sea.userData;U.st({t,stage:'none',amp:7});[['f1',-45,-30,0.5],['f2',60,-210,2.7]].forEach(([k,x,z,r],i)=>{A[k].position.set(x+u*25*(i?-1:1),Math.sin(t*1.1+i)*3-1,z);A[k].rotation.set(Math.sin(t*1.3+i)*0.1,r,Math.sin(t*1.1+i*2)*0.06);});A.rain.userData.fall(t);",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -40,
+      34,
+      290
+     ],
+     [
+      30,
+      42,
+      270
+     ]
+    ],
+    "l": [
+     [
+      -8,
+      16,
+      -60
+     ],
+     [
+      2,
+      16,
+      -70
+     ]
+    ],
+    "fov": 48
+   },
+   "fog": 1.6
+  },
+  {
+   "say": "So Japan decided to bridge the strait. Two towers, over nine hundred feet tall, more than a mile apart.",
+   "env": "dawn",
+   "show": "So Japan decided to bridge the strait. Two towers, over 900 feet tall, more than a mile apart.",
+   "stat": {
+    "big": "928 FT",
+    "sub": "TOWER HEIGHT"
+   },
+   "code": "const U=SETS.sea.userData;U.st({t,stage:'towers'});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -1220,
+      30,
+      300
+     ],
+     [
+      -1330,
+      120,
+      430
+     ]
+    ],
+    "l": [
+     [
+      -995,
+      215,
+      0
+     ],
+     [
+      -960,
+      215,
+      0
+     ]
+    ],
+    "fov": 56
+   },
+   "fog": 3.2
+  },
+  {
+   "say": "A helicopter carried the first rope across. Then came the main cables, with enough wire to circle the Earth seven times.",
+   "env": "day",
+   "tag": "300,000 KM OF WIRE",
+   "code": "A.heli.visible=A.rope.visible=true;const U=SETS.sea.userData;U.st({t,stage:'towers'});const x=-760+u*330;A.heli.position.set(x,330,0);A.heli.rotation.set(0,0,-0.1);A.heli.userData.rotor.rotation.y=t*31;A.heli.userData.tail.rotation.z=t*40;const a=new THREE.Vector3(-995,300,0),b=new THREE.Vector3(x,330,0);const pts=[];for(let i=0;i<=24;i++){const q=i/24;pts.push(new THREE.Vector3(a.x+(b.x-a.x)*q,a.y+(b.y-a.y)*q-Math.sin(q*Math.PI)*60*(0.4+u),0));}A.rope.geometry.dispose();A.rope.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,0.5,6);",
+   "shot": {
+    "t": "track",
+    "at": "heli",
+    "off": [
+     34,
+     10,
+     58
+    ],
+    "az": [
+     -10,
+     25
+    ],
+    "lookOff": [
+     -6,
+     2,
+     0
+    ],
+    "fov": 46
+   },
+   "fog": 3.2
+  },
+  {
+   "say": "By January nineteen ninety-five, the towers stood and the cables hung. But there was no road yet.",
+   "env": "golden",
+   "tag": "JANUARY 1995",
+   "show": "By January 1995, the towers stood and the cables hung. But there was no road yet.",
+   "code": "const U=SETS.sea.userData;U.st({t,stage:'cables'});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -1330,
+      130,
+      560
+     ],
+     [
+      -1480,
+      230,
+      860
+     ]
+    ],
+    "l": [
+     [
+      -860,
+      190,
+      0
+     ],
+     [
+      -700,
+      190,
+      0
+     ]
+    ],
+    "fov": 50
+   },
+   "fog": 3.2
+  },
+  {
+   "say": "Then the devastating Kobe earthquake struck. And it started right beside the bridge.",
+   "set": "cut",
+   "env": "dawn",
+   "tag": "THE KOBE EARTHQUAKE",
+   "code": "const U=SETS.cut.userData;U.st({t,stage:'cables',quake:1,shake:9,amp:5});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -760,
+      60,
+      1750
+     ],
+     [
+      -780,
+      10,
+      1500
+     ]
+    ],
+    "l": [
+     [
+      -780,
+      10,
+      0
+     ],
+     [
+      -790,
+      -10,
+      0
+     ]
+    ],
+    "fov": 46
+   },
+   "fog": 3.2
+  },
+  {
+   "say": "Deep below, the bedrock itself shifted, carrying one tower's foundation more than four feet.",
+   "tag": "MOVEMENT EXAGGERATED",
+   "code": "const U=SETS.cut.userData;U.st({t,stage:'cables',fault:1,shift:46*Math.max(0,Math.min(1,(u-0.2)*1.8)),shake:2.5*(1-u),amp:3});",
+   "pins": [
+    {
+     "text": "FAULT",
+     "at": [
+      -610,
+      -140,
+      75,
+      1
+     ]
+    },
+    {
+     "text": "BEDROCK MOVES",
+     "at": [
+      -900,
+      -400,
+      75,
+      1
+     ]
+    }
+   ],
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -830,
+      60,
+      1480
+     ],
+     [
+      -830,
+      50,
+      1380
+     ]
+    ],
+    "l": [
+     [
+      -815,
+      20,
+      0
+     ],
+     [
+      -820,
+      15,
+      0
+     ]
+    ],
+    "fov": 46
+   },
+   "env": "dawn",
+   "fog": 3.2
+  },
+  {
+   "say": "When it stopped, the gap between the towers had grown by about two and a half feet.",
+   "set": "sea",
+   "env": "day",
+   "stat": {
+    "big": "+2.6 FT",
+    "sub": "LONGER MAIN SPAN"
+   },
+   "code": "const U=SETS.sea.userData;U.st({t,stage:'cables'});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -1720,
+      330,
+      260
+     ],
+     [
+      -1580,
+      370,
+      150
+     ]
+    ],
+    "l": [
+     [
+      -600,
+      170,
+      0
+     ],
+     [
+      -500,
+      160,
+      0
+     ]
+    ],
+    "fov": 46
+   },
+   "fog": 3.2
+  },
+  {
+   "say": "Yet engineers found the towers, the cables and the foundations undamaged.",
+   "env": "golden",
+   "tag": "NO STRUCTURAL DAMAGE",
+   "code": "const U=SETS.sea.userData;U.st({t,stage:'cables'});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -1160,
+      24,
+      240
+     ],
+     [
+      -1200,
+      180,
+      330
+     ]
+    ],
+    "l": [
+     [
+      -995,
+      90,
+      0
+     ],
+     [
+      -985,
+      200,
+      0
+     ]
+    ],
+    "fov": 52
+   },
+   "fog": 3.2
+  },
+  {
+   "say": "And the road's steel frame was still being built. So they simply changed its length to fit.",
+   "env": "day",
+   "tag": "BUILT TO FIT",
+   "code": "const U=SETS.sea.userData;U.st({t,stage:'girder',grow:0.62+0.4*u});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -520,
+      170,
+      820
+     ],
+     [
+      -260,
+      230,
+      1000
+     ]
+    ],
+    "l": [
+     [
+      -60,
+      140,
+      0
+     ],
+     [
+      0,
+      130,
+      0
+     ]
+    ],
+    "fov": 52
+   },
+   "fog": 3.2
+  },
+  {
+   "say": "It opened as the longest suspension bridge on Earth. And an earthquake had added the last two and a half feet.",
+   "env": "golden",
+   "code": "const U=SETS.sea.userData;U.st({t});",
+   "shot": {
+    "t": "dolly",
+    "p": [
+     [
+      -1900,
+      300,
+      900
+     ],
+     [
+      -1260,
+      40,
+      330
+     ]
+    ],
+    "l": [
+     [
+      -300,
+      90,
+      0
+     ],
+     [
+      -960,
+      150,
+      0
+     ]
+    ],
+    "fov": 48
+   },
+   "fog": 3.2
+  }
+ ]
+}
